@@ -2,9 +2,9 @@
 {% load static %}
 
 {% block title %}
-    {% if circuito.id %}Editar Circuito: {{ circuito.nombre }}{% else %}Nuevo Circuito{% endif %} | Panel Municipal
+    {% if circuito.id %}Editar Recorrido: {{ circuito.nombre }}{% else %}Nuevo Recorrido{% endif %} | Panel Municipal
 {% endblock %}
-{% block page_title %}Editor de Circuitos{% endblock %}
+{% block page_title %}Editor de Recorridos{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/panel_circuitos.css' %}">
@@ -18,9 +18,9 @@
         <div class="header-titles">
             <h1 class="header-title-main">
                 {% if circuito.id %}
-                    Editor de Circuito: {{ circuito.nombre }}
+                    Editor de Recorrido: {{ circuito.nombre }}
                 {% else %}
-                    Crear y Trazar Nuevo Circuito
+                    Crear y Trazar Nuevo Recorrido
                 {% endif %}
             </h1>
             <p class="header-subtitle-main">
@@ -34,7 +34,7 @@
             </a>
             <button type="button" class="btn-create-circuito" id="btnGuardarMaestroTop" onclick="guardarCircuitoCompleto()">
                 <i class="fa-solid fa-floppy-disk"></i>
-                <span>Guardar Circuito</span>
+                <span>Guardar Recorrido</span>
             </button>
         </div>
     </section>
@@ -47,7 +47,7 @@
         <!-- PANEL LATERAL IZQUIERDO -->
         <aside class="editor-sidebar-panel">
             <div class="editor-sidebar-header">
-                <h2>Herramientas del Circuito</h2>
+                <h2>Herramientas del Recorrido</h2>
                 <span style="font-size: 0.75rem; color: #16a34a; font-weight: 700;">
                     <i class="fa-solid fa-location-dot"></i> Malagueño, Cba
                 </span>
@@ -72,7 +72,7 @@
 
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label style="font-size: 0.85rem; font-weight: 700; color: #0f172a;" for="circuitoNombre">
-                        Nombre del Circuito General *
+                        Nombre del Recorrido General *
                     </label>
                     <input type="text" id="circuitoNombre" class="form-control-input" style="padding: 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1;" value="{{ circuito.nombre|default:'' }}" placeholder="Ej: Reto Urbano Malagueño 2026" required>
                 </div>
@@ -110,9 +110,9 @@
                 <div class="form-group" style="display: flex; align-items: center; gap: 0.65rem; margin-top: 0.5rem; background: #f8fafc; padding: 0.85rem; border-radius: 10px; border: 1px solid #e2e8f0;">
                     <input type="checkbox" id="circuitoActivo" style="width: 18px; height: 18px; accent-color: #15803d; cursor: pointer;" {% if circuito %}{% if circuito.activo %}checked{% endif %}{% else %}checked{% endif %}>
                     <label for="circuitoActivo" style="font-size: 0.85rem; font-weight: 700; color: #0f172a; cursor: pointer;">
-                        Activar como Circuito Oficial en la App
+                        Activar como Recorrido Oficial en la App
                         <span style="display: block; font-size: 0.75rem; font-weight: normal; color: #64748b;">
-                            Se mostrará automáticamente a los ciclistas en el mapa y progreso.
+                            Se mostrará automáticamente a los participantes en el mapa y progreso.
                         </span>
                     </label>
                 </div>
@@ -123,7 +123,7 @@
                         <i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i> Medios de Transporte y Movilidad Aptos
                     </label>
                     <span style="font-size: 0.72rem; color: #64748b; margin-bottom: 0.25rem;">
-                        Indica qué vehículos o formas de marcha están permitidas en este circuito:
+                        Indica qué vehículos o formas de marcha están permitidas en este recorrido:
                     </span>
                     <div style="display: flex; flex-direction: column; gap: 0.45rem;">
                         {% for cod, nombre_mov in tipos_movilidad %}
@@ -162,7 +162,7 @@
             <!-- TAB 3: COMERCIOS ADHERIDOS -->
             <div class="editor-tab-content" id="tabComercios">
                 <span style="font-size: 0.8rem; color: #64748b;">
-                    Seleccione los comercios que formarán parte de este circuito y asígnelos opcionalmente a una etapa específica:
+                    Seleccione los comercios que formarán parte de este recorrido y asígnelos opcionalmente a una etapa específica:
                 </span>
 
                 <div class="comercios-checklist-wrap" id="contenedorComerciosLista">
@@ -174,7 +174,7 @@
             <div class="editor-sidebar-footer">
                 <button type="button" class="btn-save-circuito-all" onclick="guardarCircuitoCompleto()">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Guardar Todo el Circuito</span>
+                    <span>Guardar Todo el Recorrido</span>
                 </button>
             </div>
         </aside>
@@ -385,7 +385,7 @@ function cambiarColorEtapa(id, nuevoColor) {
 
 function eliminarEtapa(id) {
     if (etapas.length <= 1) {
-        alert("El circuito debe tener al menos una etapa.");
+        alert("El recorrido debe tener al menos una etapa.");
         return;
     }
     if (confirm("¿Desea eliminar esta etapa y su trazado?")) {
@@ -598,7 +598,7 @@ function renderizarComerciosSidebar() {
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-left: 1.6rem;">
                 <span style="font-size: 0.72rem; color: #64748b;">${com.categoria}</span>
                 <select class="comercio-stage-select" id="sel_stage_${com.id}" ${!com.adherido ? 'disabled' : ''} onchange="cambiarEtapaComercio(${com.id}, this.value)">
-                    <option value="">Todo el Circuito</option>
+                    <option value="">Todo el Recorrido</option>
                     ${etapas.map(e => `<option value="${e.id}" ${com.subcircuito_id == e.id ? 'selected' : ''}>${e.nombre}</option>`).join('')}
                 </select>
             </div>
@@ -615,7 +615,7 @@ function actualizarOpcionesEtapaEnComercios() {
         if (select) {
             const currentVal = select.value;
             select.innerHTML = `
-                <option value="">Todo el Circuito</option>
+                <option value="">Todo el Recorrido</option>
                 ${etapas.map(e => `<option value="${e.id}" ${currentVal == e.id ? 'selected' : ''}>${e.nombre}</option>`).join('')}
             `;
         }
@@ -677,7 +677,7 @@ function dibujarComerciosEnMapa() {
                 <span style="font-size:0.75rem; color:#15803d; font-weight:700;"><i class="fa-solid fa-radar"></i> Radio: ${com.radio}m</span>
                 <div style="margin-top:0.6rem;">
                     <button type="button" class="btn-action-pill btn-action-editor" style="width:100%; justify-content:center; gap:0.4rem;" onclick="marcarComercioDesdeMapa(${com.id})">
-                        ${com.adherido ? '<i class="fa-solid fa-check"></i> Adherido al Circuito' : '<i class="fa-solid fa-plus"></i> Adherir a este Circuito'}
+                        ${com.adherido ? '<i class="fa-solid fa-check"></i> Adherido al Recorrido' : '<i class="fa-solid fa-plus"></i> Adherir a este Recorrido'}
                     </button>
                 </div>
             </div>
@@ -728,14 +728,14 @@ function guardarCircuitoCompleto() {
     const circuitoId = document.getElementById('circuitoId').value;
 
     if (!nombre) {
-        alert("Por favor ingrese el nombre del Circuito General.");
+        alert("Por favor ingrese el nombre del Recorrido General.");
         cambiarTabEditor('tabGeneral');
         document.getElementById('circuitoNombre').focus();
         return;
     }
 
     if (etapas.length === 0) {
-        alert("El circuito debe tener al menos una etapa.");
+        alert("El recorrido debe tener al menos una etapa.");
         cambiarTabEditor('tabEtapas');
         return;
     }
@@ -743,7 +743,7 @@ function guardarCircuitoCompleto() {
     // Validar que al menos una etapa tenga coordenadas
     const totalPuntos = etapas.reduce((acc, e) => acc + (e.coordenadas ? e.coordenadas.length : 0), 0);
     if (totalPuntos === 0) {
-        if (!confirm("Ninguna de las etapas tiene puntos trazados en el mapa. ¿Desea guardar el circuito de todas formas?")) {
+        if (!confirm("Ninguna de las etapas tiene puntos trazados en el mapa. ¿Desea guardar el recorrido de todas formas?")) {
             return;
         }
     }
@@ -754,7 +754,7 @@ function guardarCircuitoCompleto() {
     const movilidadesPermitidas = Array.from(document.querySelectorAll('.chk-movilidad:checked')).map(cb => cb.value);
 
     if (movilidadesPermitidas.length === 0) {
-        alert("Debes seleccionar al menos un medio de transporte o movilidad apto para el circuito.");
+        alert("Debes seleccionar al menos un medio de transporte o movilidad apto para el recorrido.");
         cambiarTabEditor('tabGeneral');
         return;
     }
@@ -799,19 +799,19 @@ function guardarCircuitoCompleto() {
         if (data.ok) {
             window.location.href = "{% url 'panel_circuitos_listado' %}";
         } else {
-            alert("Error al guardar circuito: " + (data.error || "Ocurrió un error inesperado"));
+            alert("Error al guardar recorrido: " + (data.error || "Ocurrió un error inesperado"));
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Circuito';
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Recorrido';
             }
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Error de conexión al guardar el circuito.");
+        alert("Error de conexión al guardar el recorrido.");
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Circuito';
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Recorrido';
         }
     });
 }

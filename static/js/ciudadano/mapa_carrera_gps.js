@@ -1,3 +1,4 @@
+
 /**
  * mapa_carrera_gps.js
  * Control de Telemetría GPS en Vivo, Cronómetro, Búfer por Lotes y Proximidad
@@ -48,10 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalComercioLogo = document.getElementById('modal-comercio-logo');
     const btnReanudarDesdeModal = document.getElementById('btn-reanudar-desde-modal');
 
-    // Banner de proximidad a comercio
+    // Banner de proximidad a comercio o punto de control/hidratación
     const proximityBanner = document.getElementById('proximity-banner');
     const proximityTitle = document.getElementById('proximity-title');
     const proximityBenefit = document.getElementById('proximity-benefit');
+    const proximityIcon = document.getElementById('proximity-icon');
     const btnCloseProximity = document.getElementById('btn-close-proximity');
 
     // Elementos del Drawer y Subcircuitos
@@ -642,32 +644,94 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 8. Detección de Proximidad a Comercios Adheridos y Alerta 30m Antes
+    // 8. Detección de Proximidad a Puntos de Control, Hidratación y Comercios (Preaviso 250m antes)
+    const DISTANCIA_PREAVISO_PUNTO_METROS = 250;
     const comerciosNotificados = new Set();
     const comerciosAlertaPrevia = new Set();
+    let proximityBannerTimer = null;
+    let preavisoComercioActivoId = null;
+
+    function obtenerEstiloPunto(comercio) {
+        const cat = (comercio.categoria || '').toLowerCase();
+        if (cat.includes('hidrataci')) {
+            return {
+                clase: 'proximity-hidratacion',
+                icono: 'fa-solid fa-droplet',
+                prefijo: 'Próximo Punto de Hidratación',
+                etiqueta: comercio.categoria || 'Punto de Hidratación'
+            };
+        }
+        if (cat.includes('control')) {
+            return {
+                clase: 'proximity-control',
+                icono: 'fa-solid fa-shield-halved',
+                prefijo: 'Próximo Punto de Control',
+                etiqueta: comercio.categoria || 'Punto de Control'
+            };
+        }
+        if (cat.includes('taller')) {
+            return {
+                clase: 'proximity-taller',
+                icono: 'fa-solid fa-wrench',
+                prefijo: 'Próximo Taller de Asistencia',
+                etiqueta: comercio.categoria || 'Taller'
+            };
+        }
+        return {
+            clase: '',
+            icono: 'fa-solid fa-store',
+            prefijo: 'Próxima Parada',
+            etiqueta: comercio.categoria || 'Parada oficial'
+        };
+    }
+
+    function aplicarEstiloBannerProximidad(comercio) {
+        if (!proximityBanner) return;
+        const estilo = obtenerEstiloPunto(comercio);
+        proximityBanner.classList.remove('proximity-hidratacion', 'proximity-control', 'proximity-taller');
+        if (estilo.clase) {
+            proximityBanner.classList.add(estilo.clase);
+        }
+        if (proximityIcon) {
+            proximityIcon.className = estilo.icono;
+        }
+        return estilo;
+    }
 
     function verificarProximidadComercios(lat, lng) {
         comercios.forEach(com => {
             const distancia = calcularHaversineMetros(lat, lng, com.lat, com.lng);
             const radioTolerancia = com.radio || 30;
+            // Garantizar al menos 200-250 metros de anticipación antes de llegar al punto
+            const umbralPreaviso = Math.max(DISTANCIA_PREAVISO_PUNTO_METROS, radioTolerancia + 200);
 
-            // 8.1 Alerta temprana a 30 metros de anticipación
-            if (distancia <= (radioTolerancia + 30) && distancia > radioTolerancia && !comerciosAlertaPrevia.has(com.id)) {
-                comerciosAlertaPrevia.add(com.id);
-                mostrarBannerPreavisoComercio(com, Math.round(distancia));
+            // 8.1 Alerta anticipada (250 metros antes de llegar)
+            if (distancia <= umbralPreaviso && distancia > radioTolerancia) {
+                if (!comerciosAlertaPrevia.has(com.id)) {
+                    comerciosAlertaPrevia.add(com.id);
+                    mostrarBannerPreavisoComercio(com, Math.round(distancia));
 
-                if (window.AudioCarrera && window.AudioCarrera.playComercioAdherido) {
-                    window.AudioCarrera.playComercioAdherido();
-                }
+                    if (window.AudioCarrera && window.AudioCarrera.playComercioAdherido) {
+                        window.AudioCarrera.playComercioAdherido();
+                    }
 
-                if (navigator.vibrate) {
-                    navigator.vibrate([100, 50, 100]);
+                    if (navigator.vibrate) {
+                        navigator.vibrate([100, 50, 100]);
+                    }
+                } else if (preavisoComercioActivoId === com.id && proximityBanner && proximityBanner.style.display === 'block') {
+                    // Actualizar distancia en vivo mientras el participante se acerca al punto
+                    const estilo = obtenerEstiloPunto(com);
+                    if (proximityBenefit) {
+                        proximityBenefit.textContent = `A ${Math.round(distancia)} metros • ${estilo.etiqueta}`;
+                    }
                 }
             }
 
             // 8.2 Validación oficial dentro del radio de tolerancia
             if (distancia <= radioTolerancia && !comerciosNotificados.has(com.id)) {
                 comerciosNotificados.add(com.id);
+                comerciosAlertaPrevia.add(com.id);
+                preavisoComercioActivoId = null;
                 mostrarBannerProximidad(com);
 
                 if (window.AudioCarrera) {
@@ -684,24 +748,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function mostrarBannerPreavisoComercio(comercio, distMetros) {
         if (!proximityBanner) return;
-        proximityTitle.textContent = `Aproximándote a ${comercio.nombre}`;
-        proximityBenefit.textContent = `Punto oficial a ${distMetros} metros • ${comercio.categoria || 'Parada técnica'}`;
+        const estilo = aplicarEstiloBannerProximidad(comercio);
+        preavisoComercioActivoId = comercio.id;
+
+        if (proximityBannerTimer) {
+            clearTimeout(proximityBannerTimer);
+            proximityBannerTimer = null;
+        }
+
+        proximityTitle.textContent = `${estilo.prefijo}: ${comercio.nombre}`;
+        proximityBenefit.textContent = `A ${distMetros} metros • ${estilo.etiqueta}`;
         proximityBanner.style.display = 'block';
 
-        setTimeout(() => {
-            if (proximityTitle.textContent.includes('Aproximándote')) {
+        proximityBannerTimer = setTimeout(() => {
+            if (preavisoComercioActivoId === comercio.id) {
                 proximityBanner.style.display = 'none';
+                preavisoComercioActivoId = null;
             }
-        }, 5000);
+        }, 10000);
     }
 
     function mostrarBannerProximidad(comercio) {
         if (!proximityBanner) return;
-        proximityTitle.textContent = `¡Estás en ${comercio.nombre}!`;
-        proximityBenefit.textContent = `Parada oficial validada • Radio: ${comercio.radio}m`;
+        const estilo = aplicarEstiloBannerProximidad(comercio);
+        preavisoComercioActivoId = null;
+
+        if (proximityBannerTimer) {
+            clearTimeout(proximityBannerTimer);
+            proximityBannerTimer = null;
+        }
+
+        proximityTitle.textContent = `¡Llegaste a ${comercio.nombre}!`;
+        proximityBenefit.textContent = `${estilo.etiqueta} • Radio: ${comercio.radio || 30}m`;
         proximityBanner.style.display = 'block';
 
-        setTimeout(() => {
+        proximityBannerTimer = setTimeout(() => {
             proximityBanner.style.display = 'none';
         }, 9000);
     }
@@ -709,6 +790,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnCloseProximity) {
         btnCloseProximity.addEventListener('click', () => {
             proximityBanner.style.display = 'none';
+            preavisoComercioActivoId = null;
+            if (proximityBannerTimer) {
+                clearTimeout(proximityBannerTimer);
+                proximityBannerTimer = null;
+            }
         });
     }
 
@@ -738,8 +824,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 lat,
                 lng
             );
-            // Filtro de ruido GPS (descartar saltos irrazonables > 180m en 1s salvo simulación)
-            if (deltaM > 1 && (deltaM < 180 || window.modoSimuladorActivo)) {
+            // Filtro de ruido GPS (descartar saltos irrazonables > 180m en 1s)
+            if (deltaM > 1 && deltaM < 180) {
                 distanciaTotalMetros += deltaM;
             }
         }
@@ -1755,76 +1841,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
-    // 14. Integración y Control del Módulo Simulador GPS
-    window.forzarInicioCarreraSimulada = function() {
-        if (estadoCarrera !== 'EN_CURSO') {
-            estadoCarrera = 'EN_CURSO';
-            if (btnStart) btnStart.style.display = 'none';
-            if (btnPause) btnPause.style.display = 'inline-flex';
-            if (btnFinish) btnFinish.style.display = 'inline-flex';
-            iniciarCronometro();
-            if (window.AudioCarrera) window.AudioCarrera.playLargada();
-        }
-    };
-
-    window.resetearCarreraSimulada = function() {
-        estadoCarrera = 'LISTO';
-        detenerSeguimientoGPS();
-        pausarCronometro();
-        desactivarWakeLock();
-
-        segundosTranscurridos = 0;
-        distanciaTotalMetros = 0;
-        ultimaCoordenada = null;
-        metaAutoFinalizada = false;
-        subcircuitoActivoIndex = 0;
-        acumuladoPausasMs = 0;
-        timestampInicioMs = null;
-        timestampUltimaPausaMs = null;
-
-        // Limpiar rastro dibujado en el mapa
-        rastroGPSLayer.setLatLngs([]);
-
-        // Restablecer HUD
-        if (hudTiempo) hudTiempo.textContent = '00:00:00';
-        if (hudDistancia) hudDistancia.textContent = '0.00';
-        if (hudVelocidad) hudVelocidad.textContent = '0.0';
-        if (hudRitmo) hudRitmo.textContent = '0.0';
-
-        // Reposicionar ciclista en la largada Km 0
-        const posSalida = coordSalida || [MALAGUENO_LAT, MALAGUENO_LNG];
-        cyclistMarker.setLatLng(posSalida);
-        accuracyCircle.setLatLng(posSalida);
-        map.setView(posSalida, 16);
-
-        // Restablecer visibilidad de botones
-        if (btnStart) btnStart.style.display = 'inline-flex';
-        if (btnPause) btnPause.style.display = 'none';
-        if (btnResume) btnResume.style.display = 'none';
-        if (btnFinish) btnFinish.style.display = 'none';
-
-        // Cerrar modal de meta si estuviera abierto
-        const modalMeta = document.getElementById('modal-meta-alcanzada');
-        if (modalMeta) modalMeta.style.display = 'none';
-
-        // Restablecer etapa a Etapa 1
-        actualizarEtapaActiva(0);
-    };
-
-    window.procesarNuevaPosicionGPSMock = function(lat, lng, vel, acc) {
-        if (estadoCarrera !== 'EN_CURSO') {
-            window.forzarInicioCarreraSimulada();
-        }
-        procesarNuevaPosicion(lat, lng, vel || 5.2, acc || 7);
-    };
-
-    window.inyectarPosicionGPS = function(lat, lng, vel, acc) {
-        if (estadoCarrera !== 'EN_CURSO') {
-            window.forzarInicioCarreraSimulada();
-        }
-        procesarNuevaPosicion(lat, lng, vel || 5.2, acc || 7);
-    };
 
     // Función auxiliar para obtener cookie CSRF
     function getCookie(name) {

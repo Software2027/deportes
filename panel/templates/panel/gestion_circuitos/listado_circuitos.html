@@ -1,8 +1,8 @@
 {% extends "base/base_panel.html" %}
 {% load static %}
 
-{% block title %}Gestión de Circuitos | Municipalidad de Malagueño{% endblock %}
-{% block page_title %}Circuitos{% endblock %}
+{% block title %}Gestión de Recorridos | Municipalidad de Malagueño{% endblock %}
+{% block page_title %}Recorridos{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/panel_circuitos.css' %}">
@@ -16,16 +16,16 @@
     <!-- ----------------------------------------------------------------------- -->
     <section class="circuitos-header-section">
         <div class="header-titles">
-            <h1 class="header-title-main">Gestión de Circuitos</h1>
+            <h1 class="header-title-main">Gestión de Recorridos</h1>
             <p class="header-subtitle-main">
-                Diseña y administra los circuitos oficiales de Malagueño, sus etapas y trazados interactivos.
+                Diseña y administra los recorridos oficiales de Malagueño, sus etapas y trazados interactivos.
             </p>
         </div>
 
         <div class="header-actions-group">
-            <a href="{% url 'panel_circuito_nuevo' %}" class="btn-create-circuito" title="Crear y trazar nuevo circuito">
+            <a href="{% url 'panel_circuito_nuevo' %}" class="btn-create-circuito" title="Crear y trazar nuevo recorrido">
                 <i class="fa-solid fa-plus"></i>
-                <span>Nuevo Circuito</span>
+                <span>Nuevo Recorrido</span>
             </a>
         </div>
     </section>
@@ -40,18 +40,18 @@
                 <i class="fa-solid fa-route"></i>
             </div>
             <div class="metric-texts">
-                <span class="metric-title-small">Total Circuitos</span>
+                <span class="metric-title-small">Total Recorridos</span>
                 <h2 class="metric-value-huge">{{ total_circuitos }}</h2>
             </div>
         </div>
 
-        <!-- KPI 2: Circuitos Activos -->
+        <!-- KPI 2: Recorridos Activos -->
         <div class="circuito-metric-card">
             <div class="metric-icon-square icon-box-blue">
                 <i class="fa-solid fa-flag-checkered"></i>
             </div>
             <div class="metric-texts">
-                <span class="metric-title-small">Circuitos Activos</span>
+                <span class="metric-title-small">Recorridos Activos</span>
                 <h2 class="metric-value-huge">
                     {{ circuitos_activos }}
                 </h2>
@@ -88,7 +88,7 @@
         <div class="table-card-header">
             <div class="table-title-group">
                 <i class="fa-solid fa-map-location-dot table-title-icon"></i>
-                <h2 class="table-title-text">Circuitos y Rutas de la Ciudad</h2>
+                <h2 class="table-title-text">Recorridos y Rutas de la Ciudad</h2>
             </div>
         </div>
 
@@ -102,7 +102,7 @@
             <table class="circuitos-data-table">
                 <thead>
                     <tr>
-                        <th>Circuito</th>
+                        <th>Recorrido</th>
                         <th>Modalidad</th>
                         <th>Distancia</th>
                         <th>Etapas</th>
@@ -223,7 +223,7 @@
                                 {% if c.activo %}
                                 <form method="POST" action="{% url 'panel_circuito_activar' c.id %}" style="display: inline;">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn-action-pill" style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;" title="Pausar y ocultar circuito de los ciclistas">
+                                    <button type="submit" class="btn-action-pill" style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;" title="Pausar y ocultar recorrido de los participantes">
                                         <i class="fa-solid fa-eye-slash"></i>
                                         <span>Pausar</span>
                                     </button>
@@ -238,7 +238,7 @@
                                 </form>
                                 {% endif %}
 
-                                <button type="button" class="btn-action-pill btn-action-delete" onclick="abrirModalEliminarCircuito('{{ c.id }}', '{{ c.nombre }}')" title="Eliminar Circuito">
+                                <button type="button" class="btn-action-pill btn-action-delete" onclick="abrirModalEliminarCircuito('{{ c.id }}', '{{ c.nombre }}')" title="Eliminar Recorrido">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </button>
                             </div>
@@ -248,7 +248,7 @@
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 2.5rem; color: #64748b;">
                             <i class="fa-solid fa-route" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; color: #cbd5e1;"></i>
-                            No hay circuitos registrados en el sistema. Presione "+ Nuevo Circuito" para comenzar.
+                            No hay recorridos registrados en el sistema. Presione "+ Nuevo Recorrido" para comenzar.
                         </td>
                     </tr>
                     {% endfor %}
@@ -259,7 +259,7 @@
         <!-- Footer de Paginación Estandarizado -->
         <div class="table-card-footer">
             <span class="table-records-count">
-                Mostrando {{ page_obj.start_index|default:0 }} a {{ page_obj.end_index|default:0 }} de {{ total_circuitos }} circuitos
+                Mostrando {{ page_obj.start_index|default:0 }} a {{ page_obj.end_index|default:0 }} de {{ total_circuitos }} recorridos
             </span>
             <div class="table-pagination-nav">
                 {% if page_obj.has_previous %}
@@ -299,13 +299,13 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <h3 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f172a;">¿Eliminar Circuito?</h3>
+                <h3 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f172a;">¿Eliminar Recorrido?</h3>
                 <span style="font-size: 0.78rem; color: #64748b;">Se eliminarán sus etapas y trazados</span>
             </div>
         </div>
 
         <p style="font-size: 0.88rem; color: #475569; margin: 0 0 1.5rem 0; line-height: 1.45;" id="deleteCircuitoModalText">
-            ¿Está seguro de que desea eliminar este circuito? Esta acción es irreversible.
+            ¿Está seguro de que desea eliminar este recorrido? Esta acción es irreversible.
         </p>
 
         <form method="POST" id="formDeleteCircuitoAction" action="" style="display: flex; justify-content: flex-end; gap: 0.75rem;">
@@ -327,7 +327,7 @@ function abrirModalEliminarCircuito(id, nombre) {
     const modal = document.getElementById('modalEliminarCircuito');
     const form = document.getElementById('formDeleteCircuitoAction');
     const text = document.getElementById('deleteCircuitoModalText');
-    text.innerHTML = `¿Está seguro de que desea eliminar <strong>${nombre}</strong> y todos sus subcircuitos asociados?`;
+    text.innerHTML = `¿Está seguro de que desea eliminar <strong>${nombre}</strong> y todas sus etapas asociadas?`;
     form.action = `/panel/circuitos/${id}/eliminar/`;
     modal.style.display = 'flex';
 }

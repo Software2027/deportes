@@ -697,8 +697,47 @@ body.carrera-mode {
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
     padding: 0.9rem 1.1rem;
     display: none;
-    /* Se activa con JS cuando dist <= 30m */
+    /* Se activa con JS en preaviso (<= 250m) y al llegar al punto */
     animation: slideUp 0.35s ease;
+}
+
+.proximity-banner.proximity-hidratacion {
+    border-color: #0284c7;
+}
+
+.proximity-banner.proximity-hidratacion .proximity-icon-wrap {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.proximity-banner.proximity-hidratacion .proximity-benefit {
+    color: #0369a1;
+}
+
+.proximity-banner.proximity-control {
+    border-color: #7c3aed;
+}
+
+.proximity-banner.proximity-control .proximity-icon-wrap {
+    background-color: #ede9fe;
+    color: #6d28d9;
+}
+
+.proximity-banner.proximity-control .proximity-benefit {
+    color: #6d28d9;
+}
+
+.proximity-banner.proximity-taller {
+    border-color: #ea580c;
+}
+
+.proximity-banner.proximity-taller .proximity-icon-wrap {
+    background-color: #ffedd5;
+    color: #c2410c;
+}
+
+.proximity-banner.proximity-taller .proximity-benefit {
+    color: #c2410c;
 }
 
 @keyframes slideUp {

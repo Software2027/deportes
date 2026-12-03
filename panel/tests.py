@@ -79,13 +79,13 @@ class PanelLoginDashboardTests(TestCase):
         self.assertTemplateUsed(response, 'panel/dashboard.html')
         self.assertContains(response, 'Panel de Control')
         self.assertContains(response, 'PARTICIPANTES TOTALES')
-        self.assertContains(response, 'CIRCUITOS ACTIVOS')
+        self.assertContains(response, 'RECORRIDOS ACTIVOS')
         self.assertContains(response, 'COMERCIOS ALIADOS')
         self.assertContains(response, 'Participación Semanal')
         self.assertContains(response, 'Actividad Reciente')
         self.assertContains(response, 'Impacto Comercial Local')
-        self.assertContains(response, 'Gestión de Usuarios')
-        self.assertContains(response, 'Control de Circuitos')
+        self.assertContains(response, 'Gestión de Participantes')
+        self.assertContains(response, 'Control de Recorridos')
         self.assertContains(response, 'dashboardQuickActions')
 
     def test_logout_admin(self):
@@ -111,8 +111,8 @@ class PanelLoginDashboardTests(TestCase):
         response = self.client.get(reverse('panel_ciclistas_listado'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'panel/gestion_ciclistas/listado_ciclistas.html')
-        self.assertContains(response, 'Gestión de Ciclistas')
-        self.assertContains(response, 'Listado de Ciclistas')
+        self.assertContains(response, 'Gestión de Participantes')
+        self.assertContains(response, 'Listado de Participantes')
         self.assertContains(response, 'TOTAL REGISTRADOS')
         self.assertContains(response, 'PENDIENTES VALIDACIÓN')
         self.assertContains(response, 'Mateo Carrera')
@@ -238,7 +238,7 @@ class PanelLoginDashboardTests(TestCase):
         # Verificar que el formulario en modo ver muestre la clave asignada al administrador
         res_ficha = self.client.get(reverse('panel_ciclista_ver', kwargs={'pk': c.id}))
         self.assertEqual(res_ficha.status_code, 200)
-        self.assertContains(res_ficha, 'Clave Asignada del Ciclista')
+        self.assertContains(res_ficha, 'Clave Asignada del Participante')
         self.assertContains(res_ficha, 'ClaveSegura2026!')
 
         # 2. El admin rechaza la solicitud: se debe eliminar el registro e imagen física de media/ciclistas
@@ -416,8 +416,8 @@ class PanelLoginDashboardTests(TestCase):
         response = self.client.get(reverse('panel_circuitos_listado'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'panel/gestion_circuitos/listado_circuitos.html')
-        self.assertContains(response, 'Gestión de Circuitos')
-        self.assertContains(response, 'Total Circuitos')
+        self.assertContains(response, 'Gestión de Recorridos')
+        self.assertContains(response, 'Total Recorridos')
         self.assertContains(response, 'Reto Urbano Malagueño 2026')
         self.assertContains(response, 'Etapa 1: Casco Céntrico')
 
@@ -429,7 +429,7 @@ class PanelLoginDashboardTests(TestCase):
         res_nuevo = self.client.get(reverse('panel_circuito_nuevo'))
         self.assertEqual(res_nuevo.status_code, 200)
         self.assertTemplateUsed(res_nuevo, 'panel/gestion_circuitos/editor_circuito.html')
-        self.assertContains(res_nuevo, 'Herramientas del Circuito')
+        self.assertContains(res_nuevo, 'Herramientas del Recorrido')
 
         # Modo edición
         res_edit = self.client.get(reverse('panel_circuito_editar', kwargs={'pk': self.circuito.id}))

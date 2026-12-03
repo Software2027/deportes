@@ -1,8 +1,8 @@
 {% extends "base/base_panel.html" %}
 {% load static %}
 
-{% block title %}Gestión de Ciclistas | Municipalidad de Malagueño{% endblock %}
-{% block page_title %}Ciclistas{% endblock %}
+{% block title %}Gestión de Participantes | Municipalidad de Malagueño{% endblock %}
+{% block page_title %}Participantes{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/panel_ciclistas.css' %}">
@@ -16,20 +16,20 @@
     <!-- ----------------------------------------------------------------------- -->
     <section class="ciclistas-header-section">
         <div class="header-titles">
-            <h1 class="header-title-main">Gestión de Ciclistas</h1>
+            <h1 class="header-title-main">Gestión de Participantes</h1>
             <p class="header-subtitle-main">
-                Administra la base de datos de usuarios, valida documentos de identidad y gestiona estados de participación.
+                Administra la base de datos de participantes, valida documentos de identidad y gestiona estados de participación.
             </p>
         </div>
 
         <div class="header-actions-group">
-            <a href="{% url 'panel_ciclistas_exportar_csv' %}" class="btn-export-csv" title="Descargar base de ciclistas en CSV">
+            <a href="{% url 'panel_ciclistas_exportar_csv' %}" class="btn-export-csv" title="Descargar base de participantes en CSV">
                 <i class="fa-solid fa-arrow-down-to-bracket"></i>
                 <span>Exportar CSV</span>
             </a>
-            <a href="{% url 'panel_ciclistas_nuevo' %}" class="btn-create-ciclista" title="Registrar un nuevo ciclista">
+            <a href="{% url 'panel_ciclistas_nuevo' %}" class="btn-create-ciclista" title="Registrar un nuevo participante">
                 <i class="fa-solid fa-user-plus"></i>
-                <span>Nuevo Ciclista</span>
+                <span>Nuevo Participante</span>
             </a>
         </div>
     </section>
@@ -91,7 +91,7 @@
         <div class="table-card-header">
             <div class="table-title-group">
                 <i class="fa-regular fa-file-lines table-title-icon"></i>
-                <h2 class="table-title-text">Listado de Ciclistas</h2>
+                <h2 class="table-title-text">Listado de Participantes</h2>
             </div>
 
             <form method="GET" action="{% url 'panel_ciclistas_listado' %}" class="table-filters-group">
@@ -122,7 +122,7 @@
                 <thead>
                     <tr>
                         <th style="width: 100px;">ID</th>
-                        <th>Ciclista</th>
+                        <th>Participante</th>
                         <th>DNI / Documento</th>
                         <th>Club / Entidad</th>
                         <th>Nivel</th>
@@ -202,7 +202,7 @@
                                 <a href="{% url 'panel_ciclista_editar' c.id %}" class="btn-action-mini btn-edit" title="Editar Datos">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </a>
-                                <a href="{% url 'panel_ciclista_eliminar' c.id %}" class="btn-action-mini btn-delete" title="Eliminar Ciclista">
+                                <a href="{% url 'panel_ciclista_eliminar' c.id %}" class="btn-action-mini btn-delete" title="Eliminar Participante">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </a>
                             </div>
@@ -212,7 +212,7 @@
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 2.5rem; color: #64748b;">
                             <i class="fa-solid fa-users-slash" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; color: #cbd5e1;"></i>
-                            No se encontraron ciclistas con los criterios de búsqueda seleccionados.
+                            No se encontraron participantes con los criterios de búsqueda seleccionados.
                         </td>
                     </tr>
                     {% endfor %}
@@ -268,7 +268,7 @@
                 </div>
                 <div>
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #ffffff;">Aprobar y Dar de Alta</h3>
-                    <span style="font-size: 0.8rem; color: #cbd5e1;">Asignación de credenciales para la App Ciclista</span>
+                    <span style="font-size: 0.8rem; color: #cbd5e1;">Asignación de credenciales para la App del Participante</span>
                 </div>
             </div>
             <button type="button" onclick="cerrarModalValidar()" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">
@@ -282,7 +282,7 @@
 
             <!-- Resumen de Ciclista -->
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
-                <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem; margin-bottom: 0.25rem;" id="modalNombreCiclista">Nombre del Ciclista</div>
+                <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem; margin-bottom: 0.25rem;" id="modalNombreCiclista">Nombre del Participante</div>
                 <div style="font-size: 0.82rem; color: #64748b; display: flex; flex-direction: column; gap: 0.2rem;">
                     <span><i class="fa-regular fa-id-card" style="width: 16px;"></i> <strong>DNI:</strong> <span id="modalDniCiclista"></span></span>
                     <span><i class="fa-regular fa-envelope" style="width: 16px;"></i> <strong>Gmail / Correo:</strong> <span id="modalEmailCiclista"></span></span>
@@ -292,7 +292,7 @@
             <!-- Campo Contraseña -->
             <div style="margin-bottom: 1.25rem;">
                 <label for="modalPasswordInput" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">
-                    Contraseña de Acceso para el Ciclista <span style="color: #dc2626;">*</span>
+                    Contraseña de Acceso para el Participante <span style="color: #dc2626;">*</span>
                 </label>
                 <div style="position: relative; display: flex; align-items: center;">
                     <input 
@@ -312,7 +312,7 @@
                     </button>
                 </div>
                 <small style="display: block; color: #64748b; font-size: 0.78rem; margin-top: 0.35rem;">
-                    El ciclista podrá ingresar en <a href="{% url 'login' %}" target="_blank" style="color: #2e7d32;">/login/</a> usando su Gmail o su DNI y esta contraseña.
+                    El participante podrá ingresar en <a href="{% url 'login' %}" target="_blank" style="color: #2e7d32;">/login/</a> usando su Gmail o su DNI y esta contraseña.
                 </small>
             </div>
 

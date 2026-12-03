@@ -34,30 +34,30 @@
     <section class="dashboard-quick-actions" id="dashboardQuickActions">
         <div class="quick-cards-grid">
             <!-- Tarjeta 1: Gestión de Usuarios -->
-            <a href="{% url 'panel_ciclistas_listado' %}" class="quick-card-item card-users" title="Gestión de Ciclistas">
+            <a href="{% url 'panel_ciclistas_listado' %}" class="quick-card-item card-users" title="Gestión de Participantes">
                 <div class="quick-card-header">
                     <div class="quick-card-icon icon-yellow">
                         <i class="fa-solid fa-user-group"></i>
                     </div>
                 </div>
                 <div class="quick-card-body">
-                    <h3 class="quick-card-title">Gestión de Usuarios</h3>
-                    <p class="quick-card-desc">Verificar registros y perfiles de ciclistas.</p>
+                    <h3 class="quick-card-title">Gestión de Participantes</h3>
+                    <p class="quick-card-desc">Verificar registros y perfiles de participantes.</p>
                 </div>
                 <div class="quick-card-footer">
                     <i class="fa-solid fa-chevron-right quick-card-arrow"></i>
                 </div>
             </a>
 
-            <!-- Tarjeta 2: Control de Circuitos -->
-            <a href="{% url 'panel_circuitos_listado' %}" class="quick-card-item card-circuits" title="Control de Rutas">
+            <!-- Tarjeta 2: Control de Recorridos -->
+            <a href="{% url 'panel_circuitos_listado' %}" class="quick-card-item card-circuits" title="Control de Recorridos">
                 <div class="quick-card-header">
                     <div class="quick-card-icon icon-green">
                         <i class="fa-solid fa-location-dot"></i>
                     </div>
                 </div>
                 <div class="quick-card-body">
-                    <h3 class="quick-card-title">Control de Circuitos</h3>
+                    <h3 class="quick-card-title">Control de Recorridos</h3>
                     <p class="quick-card-desc">Editar rutas y puntos de control en tiempo real.</p>
                 </div>
                 <div class="quick-card-footer">
@@ -90,7 +90,7 @@
                 </div>
                 <div class="quick-card-body">
                     <h3 class="quick-card-title">Reportes Oficiales</h3>
-                    <p class="quick-card-desc">Descargar nómina de ciclistas y métricas en CSV.</p>
+                    <p class="quick-card-desc">Descargar nómina de participantes y métricas en CSV.</p>
                 </div>
                 <div class="quick-card-footer">
                     <i class="fa-solid fa-chevron-right quick-card-arrow"></i>
@@ -127,7 +127,7 @@
                         <i class="fa-solid fa-user-group"></i>
                     </div>
                     {% if ciclistas_pendientes > 0 %}
-                    <span class="trend-badge trend-down" style="background:#fef3c7; color:#b45309;" title="{{ ciclistas_pendientes }} ciclistas por auditar">
+                    <span class="trend-badge trend-down" style="background:#fef3c7; color:#b45309;" title="{{ ciclistas_pendientes }} participantes por auditar">
                         <i class="fa-solid fa-clock"></i> {{ ciclistas_pendientes }} pendientes
                     </span>
                     {% else %}
@@ -143,11 +143,11 @@
                 <span class="metric-subtext">{{ ciclistas_aprobados }} activos • {{ ciclistas_pendientes }} por auditar</span>
             </div>
 
-            <!-- KPI 2: Circuitos Activos -->
+            <!-- KPI 2: Recorridos Activos -->
             <div class="metric-card">
                 <div class="metric-card-top">
                     <div class="metric-icon-wrap icon-bike-box">
-                        <i class="fa-solid fa-bicycle"></i>
+                        <i class="fa-solid fa-route"></i>
                     </div>
                     {% if circuitos_activos > 0 %}
                     <span class="trend-badge trend-up">
@@ -159,7 +159,7 @@
                     </span>
                     {% endif %}
                 </div>
-                <span class="metric-label">CIRCUITOS ACTIVOS</span>
+                <span class="metric-label">RECORRIDOS ACTIVOS</span>
                 <div class="metric-value-wrap">
                     <h2 class="metric-number">{{ circuitos_activos }}</h2>
                 </div>
@@ -227,7 +227,7 @@
                             <span class="stat-chip-val">{{ grafico.total_activos_semana }}</span>
                             <span class="stat-chip-lbl">Actividades</span>
                         </div>
-                        <div class="stat-chip chip-yellow" title="Nuevos ciclistas en los últimos 7 días">
+                        <div class="stat-chip chip-yellow" title="Nuevos participantes en los últimos 7 días">
                             <span class="stat-chip-val">{{ grafico.total_inscritos_semana }}</span>
                             <span class="stat-chip-lbl">Inscritos</span>
                         </div>
@@ -364,7 +364,7 @@
                 </div>
             </div>
             <div class="middle-card-footer">
-                <a href="{% url 'panel_ciclistas_listado' %}" class="link-view-all">Ver gestión de ciclistas</a>
+                <a href="{% url 'panel_ciclistas_listado' %}" class="link-view-all">Ver gestión de participantes</a>
             </div>
         </div>
 

@@ -5,13 +5,13 @@
     {% if modo == 'ver' %}
         Ficha Técnica: {{ ciclista.nombre }} | Panel Municipal
     {% elif ciclista.id %}
-        Editar Ciclista: {{ ciclista.nombre }} | Panel Municipal
+        Editar Participante: {{ ciclista.nombre }} | Panel Municipal
     {% else %}
-        Nuevo Ciclista | Panel Municipal
+        Nuevo Participante | Panel Municipal
     {% endif %}
 {% endblock %}
 
-{% block page_title %}Ciclistas{% endblock %}
+{% block page_title %}Participantes{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/panel_ciclistas.css' %}">
@@ -31,11 +31,11 @@
                 <div>
                     <h2 class="form-title-h2">
                         {% if modo == 'ver' %}
-                            Ficha de Ciclista: {{ ciclista.nombre }}
+                            Ficha de Participante: {{ ciclista.nombre }}
                         {% elif ciclista.id %}
-                            Editar Ciclista: {{ ciclista.nombre }}
+                            Editar Participante: {{ ciclista.nombre }}
                         {% else %}
-                            Registrar Nuevo Ciclista
+                            Registrar Nuevo Participante
                         {% endif %}
                     </h2>
                     <span style="font-size: 0.8rem; color: #64748b;">
@@ -58,7 +58,7 @@
                 {% elif ciclista.estado == 'Rechazado' %}
                     <button type="button" onclick="abrirModalValidar('{{ ciclista.id }}', '{{ ciclista.nombre|escapejs }}', '{{ ciclista.dni|escapejs }}', '{{ ciclista.email|escapejs }}')" class="btn-primary-save" style="cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.5rem; background-color: #15803d; border-color: #15803d;">
                         <i class="fa-solid fa-check"></i>
-                        <span>Validar Ciclista</span>
+                        <span>Validar Participante</span>
                     </button>
                 {% elif ciclista.estado == 'Validado' %}
                     <a href="{% url 'panel_ciclista_cambiar_estado' ciclista.id 'Pendiente' %}" class="btn-secondary-cancel" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem;">
@@ -82,7 +82,7 @@
                 <div>
                     <strong style="color: #92400e; font-size: 0.95rem; display: block;">Solicitud de Inscripción Pendiente de Decisión</strong>
                     <span style="font-size: 0.82rem; color: #b45309;">
-                        El ciclista envió su ficha desde el portal público de Malagueño. Puedes verificar sus datos y decidir si aprobarlo o rechazarlo.
+                        El participante envió su ficha desde el portal público de Malagueño. Puedes verificar sus datos y decidir si aprobarlo o rechazarlo.
                     </span>
                 </div>
             </div>
@@ -201,7 +201,7 @@
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
                         <label class="form-label" style="margin: 0; color: #0b381e; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem;">
                             <i class="fa-solid fa-key" style="color: #ca8a04;"></i>
-                            <span>Clave Asignada del Ciclista</span>
+                            <span>Clave Asignada del Participante</span>
                             <span style="font-size: 0.72rem; background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.6rem; border-radius: 9999px; font-weight: 700; text-transform: uppercase;">
                                 <i class="fa-solid fa-shield-halved"></i> Solo Administrador
                             </span>
@@ -209,7 +209,7 @@
                     </div>
 
                     <p style="font-size: 0.8rem; color: #64748b; margin: 0 0 0.85rem 0; line-height: 1.45;">
-                        Esta es la contraseña provista al participante cuando fue aprobado. En la cuenta de usuario se encuentra cifrada con <strong>hash seguro (PBKDF2/SHA256)</strong>. Se conserva aquí legible únicamente para el equipo administrador por si el ciclista olvida su clave.
+                        Esta es la contraseña provista al participante cuando fue aprobado. En la cuenta de usuario se encuentra cifrada con <strong>hash seguro (PBKDF2/SHA256)</strong>. Se conserva aquí legible únicamente para el equipo administrador por si el participante olvida su clave.
                     </p>
 
                     <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; max-width: 480px;">
@@ -260,9 +260,9 @@
                     </a>
 
                     {% if ciclista.id %}
-                        <!-- Botón para Eliminar Ciclista -->
+                        <!-- Botón para Eliminar Participante -->
                         <button type="button" class="btn-danger-delete" onclick="document.getElementById('modalEliminarCiclista').style.display='flex'">
-                            <i class="fa-regular fa-trash-can"></i> Eliminar Ciclista
+                            <i class="fa-regular fa-trash-can"></i> Eliminar Participante
                         </button>
                     {% endif %}
                 </div>
@@ -271,7 +271,7 @@
                 <div>
                     <button type="button" class="btn-primary-save" onclick="abrirModalConfirmarGuardado()">
                         <i class="fa-solid fa-floppy-disk"></i>
-                        <span>{% if ciclista.id %}Guardar Cambios{% else %}Registrar Ciclista{% endif %}</span>
+                        <span>{% if ciclista.id %}Guardar Cambios{% else %}Registrar Participante{% endif %}</span>
                     </button>
                 </div>
                 {% endif %}
@@ -292,7 +292,7 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <h3 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f172a;">¿Eliminar Ciclista?</h3>
+                <h3 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f172a;">¿Eliminar Participante?</h3>
                 <span style="font-size: 0.78rem; color: #64748b;">Acción irreversible</span>
             </div>
         </div>
@@ -327,7 +327,7 @@
                 </div>
                 <div>
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #ffffff;">Aprobar y Dar de Alta</h3>
-                    <span style="font-size: 0.8rem; color: #cbd5e1;">Asignación de credenciales para la App Ciclista</span>
+                    <span style="font-size: 0.8rem; color: #cbd5e1;">Asignación de credenciales para la App del Participante</span>
                 </div>
             </div>
             <button type="button" onclick="cerrarModalValidar()" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">
@@ -341,7 +341,7 @@
 
             <!-- Resumen de Ciclista -->
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
-                <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem; margin-bottom: 0.25rem;" id="modalNombreCiclista">Nombre del Ciclista</div>
+                <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem; margin-bottom: 0.25rem;" id="modalNombreCiclista">Nombre del Participante</div>
                 <div style="font-size: 0.82rem; color: #64748b; display: flex; flex-direction: column; gap: 0.2rem;">
                     <span><i class="fa-regular fa-id-card" style="width: 16px;"></i> <strong>DNI:</strong> <span id="modalDniCiclista"></span></span>
                     <span><i class="fa-regular fa-envelope" style="width: 16px;"></i> <strong>Gmail / Correo:</strong> <span id="modalEmailCiclista"></span></span>
@@ -351,7 +351,7 @@
             <!-- Campo Contraseña -->
             <div style="margin-bottom: 1.25rem;">
                 <label for="modalPasswordInput" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">
-                    Contraseña de Acceso para el Ciclista <span style="color: #dc2626;">*</span>
+                    Contraseña de Acceso para el Participante <span style="color: #dc2626;">*</span>
                 </label>
                 <div style="position: relative; display: flex; align-items: center;">
                     <input 
@@ -371,7 +371,7 @@
                     </button>
                 </div>
                 <small style="display: block; color: #64748b; font-size: 0.78rem; margin-top: 0.35rem;">
-                    El ciclista podrá ingresar en <a href="{% url 'login' %}" target="_blank" style="color: #2e7d32;">/login/</a> usando su Gmail o su DNI y esta contraseña.
+                    El participante podrá ingresar en <a href="{% url 'login' %}" target="_blank" style="color: #2e7d32;">/login/</a> usando su Gmail o su DNI y esta contraseña.
                 </small>
             </div>
 
@@ -441,7 +441,7 @@
                 </button>
                 <button type="button" onclick="ejecutarGuardadoFinal()" class="btn-primary-save" style="padding: 0.65rem 1.35rem; background-color: #15803d; border-color: #15803d; display: inline-flex; align-items: center; gap: 0.45rem;">
                     <i class="fa-solid fa-check"></i>
-                    <span>{% if ciclista.id %}Sí, Guardar Cambios{% else %}Sí, Registrar Ciclista{% endif %}</span>
+                    <span>{% if ciclista.id %}Sí, Guardar Cambios{% else %}Sí, Registrar Participante{% endif %}</span>
                 </button>
             </div>
         </div>

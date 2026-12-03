@@ -24,10 +24,10 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{% url 'panel_ciclistas_listado' %}" class="nav-link {% if 'ciclista' in request.resolver_match.url_name %}active{% endif %}" title="Gestión de Ciclistas">
+                <a href="{% url 'panel_ciclistas_listado' %}" class="nav-link {% if 'ciclista' in request.resolver_match.url_name %}active{% endif %}" title="Gestión de Participantes">
                     <div class="nav-link-content">
                         <i class="fa-solid fa-users nav-icon"></i>
-                        <span>Ciclistas</span>
+                        <span>Participantes</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.45rem;">
                         {% if total_ciclistas_pendientes and total_ciclistas_pendientes > 0 %}
@@ -49,10 +49,10 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{% url 'panel_circuitos_listado' %}" class="nav-link {% if 'circuito' in request.resolver_match.url_name %}active{% endif %}" title="Gestión de Circuitos y Etapas">
+                <a href="{% url 'panel_circuitos_listado' %}" class="nav-link {% if 'circuito' in request.resolver_match.url_name %}active{% endif %}" title="Gestión de Recorridos y Etapas">
                     <div class="nav-link-content">
                         <i class="fa-solid fa-route nav-icon"></i>
-                        <span>Circuitos</span>
+                        <span>Recorridos</span>
                     </div>
                     <i class="fa-solid fa-chevron-right nav-arrow"></i>
                 </a>
