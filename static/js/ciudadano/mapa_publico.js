@@ -412,7 +412,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnFull.setAttribute('href', `/mapa-carrera/?circuito_id=${data.id}`);
                 }
 
-                // 6. Actualizar selector de pastillas superior
+                // 6. Actualizar selector de recorridos (select y pastillas si existieran)
+                const selectCircuito = document.getElementById('select-circuito-publico');
+                if (selectCircuito && data.id) {
+                    selectCircuito.value = String(data.id);
+                }
                 document.querySelectorAll('.btn-circuito-pill').forEach(pill => {
                     const pillId = pill.getAttribute('data-circuito-id');
                     if (String(pillId) === String(data.id)) {
@@ -473,6 +477,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // Escuchar cambio en el select de recorridos
+    const selectCircuitoEl = document.getElementById('select-circuito-publico');
+    if (selectCircuitoEl) {
+        selectCircuitoEl.addEventListener('change', (e) => {
+            const circuitoId = e.target.value;
+            if (circuitoId) {
+                cargarCircuitoEnMapa(circuitoId, true);
+                try {
+                    window.history.pushState(null, '', `?circuito_id=${circuitoId}#circuito`);
+                } catch (err) {}
+            }
+        });
+    }
 
     // Escuchar cambios de navegación atrás/adelante del navegador
     window.addEventListener('popstate', () => {

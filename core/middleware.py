@@ -85,13 +85,13 @@ class CustomErrorPagesMiddleware:
         except Exception as exc:
             return self.process_exception(request, exc)
 
-        # Si una ruta pública no existe (404), mostrar el template oficial 404
-        if response.status_code == 404 and not request.path.startswith('/admin/'):
-            return self._render_error(request, '404', 404)
-
-        # Si ocurre un error de servidor (500), mostrar el template oficial 500
-        if response.status_code == 500 and not request.path.startswith('/admin/'):
-            return self._render_error(request, '500', 500)
+        # Interceptar códigos de error HTTP institucionales solo en vistas HTML públicas (no /admin/ ni /api/)
+        if (
+            not getattr(response, '_custom_error_rendered', False)
+            and response.status_code in (400, 403, 404, 500)
+            and not request.path.startswith(('/admin/', '/api/'))
+        ):
+            return self._render_error(request, str(response.status_code), response.status_code)
 
         return response
 
@@ -108,10 +108,26 @@ class CustomErrorPagesMiddleware:
 
     def _render_error(self, request, code, status_code, extra_context=None):
         ctx = extra_context or {}
-        # Intentar cargar desde templates/errores/ primero, o fallback a templates/error/
-        for folder in ('errores', 'error'):
-            try:
-                return render(request, f'{folder}/{code}.html', ctx, status=status_code)
-            except Exception:
-                continue
-        return render(request, 'errores/500.html', ctx, status=status_code)
+        try:
+            return render(request, f'errores/{code}.html', ctx, status=status_code)
+        except Exception:
+            return render(request, 'errores/500.html', ctx, status=status_code)
+
+
+def csrf_failure_view(request, reason=""):
+    """
+    Vista personalizada para fallos de verificación CSRF (HTTP 403).
+    Renderiza la plantilla institucional 403 en lugar de la página genérica de Django.
+    """
+    logger.warning("Fallo de verificación CSRF en %s: %s", request.path, reason)
+    response = render(
+        request,
+        'errores/403.html',
+        {
+            'csrf_error': True,
+            'error_detalle': reason,
+        },
+        status=403
+    )
+    response._custom_error_rendered = True
+    return response

@@ -395,6 +395,38 @@
     </section>
 
     <!-- ----------------------------------------------------------------------- -->
+    <!-- 5.1. ESTADÍSTICA DE PARTICIPANTES POR GÉNERO                            -->
+    <!-- ----------------------------------------------------------------------- -->
+    <section class="dashboard-chart-section" style="margin-top: 1.25rem;">
+        <div class="middle-card">
+            <div class="middle-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                    <h2 class="middle-card-title">
+                        <i class="fa-solid fa-venus-mars" style="color: #16a34a; margin-right: 0.35rem;"></i>
+                        Distribución por Género
+                    </h2>
+                    <p class="middle-card-subtitle" style="margin: 0;">Estadística sobre {{ total_genero|default:0 }} participantes registrados</p>
+                </div>
+            </div>
+            <div class="middle-card-body">
+                <div class="horizontal-bars-container">
+                    {% for gen in estadisticas_genero %}
+                    <div class="bar-chart-row" style="gap: 0.85rem;">
+                        <span class="bar-category-label" style="min-width: 135px;">{{ gen.label }}</span>
+                        <div class="bar-track-wrap" title="{{ gen.cantidad }} participante(s) ({{ gen.porcentaje }}%)">
+                            <div class="bar-fill-green" style="width: {{ gen.porcentaje }}%; background: {{ gen.color }};"></div>
+                        </div>
+                        <span style="min-width: 82px; text-align: right; font-size: 0.82rem; font-weight: 700; color: #334155;">
+                            {{ gen.cantidad }} ({{ gen.porcentaje }}%)
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------- -->
     <!-- 6. FOOTER INFERIOR DEL DASHBOARD                                        -->
     <!-- ----------------------------------------------------------------------- -->
     <footer class="dashboard-footer-section">

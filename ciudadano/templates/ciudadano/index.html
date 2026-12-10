@@ -21,7 +21,16 @@
 <!-- ----------------------------------------------------------------------- -->
 <!-- 1. SECCIÓN HERO                                                         -->
 <!-- ----------------------------------------------------------------------- -->
-<section id="inicio" class="hero-section" style="background-image: url('{% static 'IMG/recorrido.jpg' %}');">
+<section id="inicio" class="hero-section">
+    <!-- Carrusel de Fondo Hero -->
+    <div class="hero-carousel-bg" id="heroCarouselBg" aria-hidden="true">
+        <img src="{% static 'IMG/recorrido.jpg' %}" alt="Recorridos Malagueño" class="hero-slide active">
+        <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras y Sierras de Malagueño" class="hero-slide" loading="lazy">
+    </div>
     <div class="hero-bg-overlay"></div>
     <div class="container" style="position: relative; z-index: 2;">
         <div class="hero-content">
@@ -32,7 +41,7 @@
             </div>
 
             <h1 class="hero-title">
-                Malagueño <br>
+                <span class="hero-title-main">Malagueño <br></span>
                 <span class="highlight-yellow">Descubrí los diferentes recorridos</span>
             </h1>
 
@@ -51,6 +60,17 @@
                 </a>
             </div>
         </div>
+    </div>
+
+    <!-- Controles discretos del carrusel Hero -->
+    <div class="hero-carousel-controls" aria-label="Controles de imagen de portada">
+        <button type="button" class="hero-carousel-btn" id="heroPrevBtn" aria-label="Imagen anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="hero-carousel-dots" id="heroCarouselDots"></div>
+        <button type="button" class="hero-carousel-btn" id="heroNextBtn" aria-label="Imagen siguiente">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
     </div>
 </section>
 
@@ -134,6 +154,128 @@
 </section>
 
 <!-- ----------------------------------------------------------------------- -->
+<!-- 2.1. SECCIÓN: SISTEMA DE RECORRIDOS, PASAPORTE Y 5 REGIONES             -->
+<!-- ----------------------------------------------------------------------- -->
+<section class="sistema-pasaporte-section" id="pasaporte-malagueno">
+    <div class="container">
+        <div class="sistema-cards-grid">
+            <!-- Tarjeta 1: ¿Cómo es el sistema de recorridos? -->
+            <article class="sistema-info-card">
+                <span class="sistema-card-badge">
+                    <i class="fa-solid fa-map-signs"></i> Formato del Sistema
+                </span>
+                <h2 class="sistema-card-title">¿Cómo es el sistema de recorridos?</h2>
+                <p class="sistema-card-text">
+                    El formato nos permite realizar varios recorridos: el grande, que pasa por todas las regiones, y otros más chicos que recorren cada región específicamente.
+                </p>
+
+                <div class="sistema-inline-photos">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Recorridos por senderos y regiones">
+                        <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Recorridos por senderos de Malagueño" loading="lazy">
+                        <div class="sistema-inline-photo-caption">
+                            <span>Senderos y regiones</span>
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                    </div>
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/cantera.jpg' %}" data-title="Paisajes y canteras del ejido de Malagueño">
+                        <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Paisajes de Malagueño" loading="lazy">
+                        <div class="sistema-inline-photo-caption">
+                            <span>Paisajes del ejido</span>
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sistema-card-text">
+                    El recorrido grande tiene unos <strong>76 km</strong> y va desde el centro al oeste, luego al norte, el este y el sur del ejido perteneciente a Malagueño. <strong>Podés hacerlo en un día o por etapas.</strong>
+                </p>
+                <div class="sistema-ruta-chips">
+                    <span class="ruta-chip chip-highlight"><i class="fa-solid fa-road"></i> ~76 km Totales</span>
+                    <span class="ruta-chip">Centro → Oeste → Norte → Este → Sur</span>
+                    <span class="ruta-chip"><i class="fa-regular fa-calendar-check"></i> En 1 día o por etapas</span>
+                </div>
+            </article>
+
+            <!-- Tarjeta 2: PASAPORTE Recorriendo Malagueño -->
+            <article class="sistema-info-card card-pasaporte">
+                <span class="sistema-card-badge">
+                    <i class="fa-solid fa-passport"></i> Credencial Física
+                </span>
+                <h2 class="sistema-card-title">PASAPORTE Recorriendo Malagueño</h2>
+                <p class="sistema-card-text">
+                    Hemos diseñado un sistema de pasaporte o credencial física que tiene espacios en blanco para colocarle los sellos de los comercios adheridos cuando pasás por esos lugares.
+                </p>
+
+                <div class="sistema-inline-photos">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/horno_palza.jpg' %}" data-title="Hornos Históricos y puntos de sellado">
+                        <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Hornos históricos y plaza de Malagueño" loading="lazy">
+                        <div class="sistema-inline-photo-caption">
+                            <span>Puntos históricos</span>
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                    </div>
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Plaza Central y circuito comercial">
+                        <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y plaza central de Malagueño" loading="lazy">
+                        <div class="sistema-inline-photo-caption">
+                            <span>Plaza y comercios</span>
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sistema-card-text">
+                    Cuando completás <strong>al menos cinco casilleros (1 de cada región)</strong>, ya podés solicitar el premio por completar el recorrido grande. Los cinco casilleros pertenecen a puntos o regiones que certifican que hiciste todo el recorrido.
+                </p>
+                <div class="pasaporte-sellos-preview" aria-label="5 sellos regionales del pasaporte">
+                    <span class="sello-slot"><i class="fa-solid fa-stamp"></i> Centro</span>
+                    <span class="sello-slot"><i class="fa-solid fa-stamp"></i> Este</span>
+                    <span class="sello-slot"><i class="fa-solid fa-stamp"></i> Norte</span>
+                    <span class="sello-slot"><i class="fa-solid fa-stamp"></i> Oeste</span>
+                    <span class="sello-slot"><i class="fa-solid fa-stamp"></i> Sur</span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Grilla de las 5 Regiones -->
+        <div class="regiones-header-row">
+            <h3 class="regiones-subtitle">
+                <i class="fa-solid fa-compass" style="color: #16a34a;"></i>
+                Las 5 Regiones de Malagueño
+            </h3>
+            <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">1 sello por región certifica tu recorrido grande</span>
+        </div>
+
+        <div class="regiones-grid">
+            <div class="region-card">
+                <div class="region-card-head"><i class="fa-solid fa-location-dot"></i> Centro</div>
+                <p class="region-card-locs">Malagueño, Yocsina, Nuevo Malagueño.</p>
+                <div class="region-bottom-bar"></div>
+            </div>
+            <div class="region-card">
+                <div class="region-card-head"><i class="fa-solid fa-sun"></i> Este</div>
+                <p class="region-card-locs">Docta, 1 de Mayo, La Perla Chica.</p>
+                <div class="region-bottom-bar"></div>
+            </div>
+            <div class="region-card">
+                <div class="region-card-head"><i class="fa-solid fa-tree"></i> Norte</div>
+                <p class="region-card-locs">La Perla y Reserva de la Defensa La Calera.</p>
+                <div class="region-bottom-bar"></div>
+            </div>
+            <div class="region-card">
+                <div class="region-card-head"><i class="fa-solid fa-mountain"></i> Oeste</div>
+                <p class="region-card-locs">Sierras de Oro, San Nicolás y barrios de la Ruta C45.</p>
+                <div class="region-bottom-bar"></div>
+            </div>
+            <div class="region-card">
+                <div class="region-card-head"><i class="fa-solid fa-route"></i> Sur</div>
+                <p class="region-card-locs">Punta de Agua, La Juanita, Falda del Cañete, Lagunilla y Montevideo.</p>
+                <div class="region-bottom-bar"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ----------------------------------------------------------------------- -->
 <!-- 3. SECCIÓN: EXPLORA EL RECORRIDO MUNICIPAL                              -->
 <!-- ----------------------------------------------------------------------- -->
 <section id="circuito" class="circuit-map-section">
@@ -161,21 +303,22 @@
 
         <!-- Selector de Recorridos Activos -->
         {% if circuitos_activos %}
-        <div class="circuitos-tabs-container" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1.25rem 0; padding: 0.75rem 1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <span style="font-size: 0.78rem; font-weight: 800; color: #15803d; text-transform: uppercase; letter-spacing: 0.5px;">
-                    <i class="fa-solid fa-route"></i> Recorridos Municipales:
-                </span>
-                {% for c in circuitos_activos %}
-                <a href="?circuito_id={{ c.id }}#circuito" data-circuito-id="{{ c.id }}" class="btn-circuito-pill btn-ver-recorrido" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; text-decoration: none; border: 1.5px solid {% if c.id == circuito.id %}#16a34a{% else %}#cbd5e1{% endif %}; background: {% if c.id == circuito.id %}#16a34a{% else %}#ffffff{% endif %}; color: {% if c.id == circuito.id %}#ffffff{% else %}#334155{% endif %}; transition: all 0.2s;">
-                    <span>{{ c.nombre }}</span>
-                    <small style="opacity: 0.85;">({{ c.distancia_total_km|default:"0.0" }} km)</small>
-                </a>
-                {% endfor %}
+        <div class="circuitos-tabs-container">
+            <div class="circuitos-select-group">
+                <label for="select-circuito-publico" class="circuitos-select-label">
+                    <i class="fa-solid fa-route"></i> Recorridos:
+                </label>
+                <select id="select-circuito-publico" class="select-circuito-publico" aria-label="Seleccionar recorrido">
+                    {% for c in circuitos_activos %}
+                    <option value="{{ c.id }}" {% if circuito and c.id == circuito.id %}selected{% endif %}>
+                        {{ c.nombre }} ({{ c.distancia_total_km|default:"0.0" }} km)
+                    </option>
+                    {% endfor %}
+                </select>
             </div>
 
-            <div style="margin-left: auto;">
-                <a href="{% url 'circuitos_listado' %}" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; color: #16a34a; text-decoration: none; padding: 0.4rem 0.75rem; border-radius: 8px; background: #ffffff; border: 1px solid #bbf7d0;">
+            <div class="circuitos-ver-todos-wrap">
+                <a href="{% url 'circuitos_listado' %}" class="btn-ver-todos-circuitos">
                     <i class="fa-solid fa-compass"></i>
                     <span>Ver todos</span>
                     <i class="fa-solid fa-arrow-right"></i>
@@ -240,130 +383,88 @@
 </section>
 
 <!-- ----------------------------------------------------------------------- -->
-<!-- 3.1. SECCIÓN: RECORRIDOS DESTACADOS Y ACCESO A EXPLORAR MÁS             -->
+<!-- 3.1. SECCIÓN: GALERÍA IDENTIDAD DE MALAGUEÑO (DEBAJO DEL MAPA)          -->
 <!-- ----------------------------------------------------------------------- -->
-<section id="circuitos-disponibles" class="all-circuits-section" style="background: #0b321a; border-top: none; margin: 0; padding-top: 1.5rem; padding-bottom: 5rem;">
+<section id="galeria-identidad" class="identidad-gallery-section">
     <div class="container">
-        <div class="all-circuits-header">
-            <div class="all-circuits-header-info">
-                <div class="all-circuits-badge" style="background: rgba(250, 204, 21, 0.15); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4);">
-                    <i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i>
-                    <span>Red de Recorridos y Rutas Municipales</span>
+        <div class="identidad-header-row">
+            <div>
+                <div class="identidad-badge">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <span>Patrimonio y Paisajes</span>
                 </div>
-                <h2 class="all-circuits-title" style="color: #ffffff;">Recorridos Habilitados</h2>
-                <p class="all-circuits-desc" style="color: #cbd5e1;">
-                    Conoce los trazados oficiales de Malagueño o explora el catálogo completo para inscribirte o realizar los recorridos en modo libre con telemetría GPS.
+                <h2 class="identidad-title">Identidad de Malagueño</h2>
+                <p class="identidad-desc">
+                    Postales de nuestros hornos históricos, la estación, plazas, reservas naturales y cada rincón que vas a descubrir en los recorridos.
                 </p>
             </div>
-
-            <!-- Botón en Cabecera: Explorar Más -->
-            <div>
-                <a href="{% url 'circuitos_listado' %}" class="btn-fullscreen" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-                    <i class="fa-solid fa-compass" style="color: #16a34a;"></i>
-                    <span>Explorar Más Recorridos</span>
+            <div class="identidad-nav-btns">
+                <button type="button" class="identidad-scroll-btn" id="galeriaPrevBtn" aria-label="Desplazar galería a la izquierda">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <button type="button" class="identidad-scroll-btn" id="galeriaNextBtn" aria-label="Desplazar galería a la derecha">
                     <i class="fa-solid fa-arrow-right"></i>
-                </a>
+                </button>
             </div>
         </div>
 
-        <!-- Grilla limitada a exactamente 3 cards destacadas -->
-        <div class="circuits-cards-grid">
-            {% for c in circuitos_activos|slice:":3" %}
-            <div class="circuit-single-card {% if c.id == circuito.id %}card-is-current{% endif %}" data-circuito-id="{{ c.id }}">
-                <!-- Topbar de la Card -->
-                <div class="circuit-card-topbar">
-                    <span class="badge-circuit-free" title="Trazado permanente para práctica y recorrido libre">
-                        <i class="fa-solid fa-route"></i> Recorrido Libre
-                    </span>
-
-                    {% if c.id == circuito.id %}
-                        <span class="badge-circuit-current">
-                            <i class="fa-solid fa-map-pin"></i> En Pantalla
-                        </span>
-                    {% elif c.id in inscriptos_ids %}
-                        <span class="badge-circuit-current" style="background: #e0f2fe; color: #0369a1;">
-                            <i class="fa-solid fa-check"></i> Inscripto
-                        </span>
-                    {% endif %}
-                </div>
-
-                <!-- Título y Descripción -->
-                <div class="circuit-card-main-info">
-                    <h3 class="circuit-card-name">{{ c.nombre }}</h3>
-                    <p class="circuit-card-desc">
-                        {{ c.descripcion|default:"Trazado oficial habilitado por la Municipalidad de Malagueño con señalización, control satelital y paradas técnicas."|truncatewords:20 }}
-                    </p>
-                </div>
-
-                <!-- Chips de Métricas -->
-                <div class="circuit-stats-chips">
-                    <div class="stat-chip">
-                        <i class="fa-solid fa-road" style="color: #16a34a;"></i>
-                        <span><strong>{{ c.distancia_total_km|default:"0.0" }}</strong> km</span>
-                    </div>
-                    <div class="stat-chip">
-                        <i class="fa-solid fa-layer-group" style="color: #0284c7;"></i>
-                        <span><strong>{{ c.subcircuitos.all|length }}</strong> etapas</span>
-                    </div>
-                    <div class="stat-chip">
-                        <i class="fa-solid fa-store" style="color: #f59e0b;"></i>
-                        <span><strong>{{ c.comercios.all|length }}</strong> comercios</span>
-                    </div>
-                    <div class="stat-chip">
-                        <i class="fa-solid fa-bullseye" style="color: #7c3aed;"></i>
-                        <span>Radio <strong>{{ c.radio_deteccion_metros|default:20 }}m</strong></span>
-                    </div>
-                </div>
-
-                <!-- Mini Listado de Etapas si tiene -->
-                {% if c.subcircuitos.all %}
-                <div class="circuit-stages-pills">
-                    {% for sub in c.subcircuitos.all %}
-                    <span class="stage-mini-pill" style="border-left-color: {{ sub.color_capa|default:'#16a34a' }};">
-                        Etapa {{ sub.orden }}: {{ sub.nombre|truncatechars:18 }} ({{ sub.distancia_km|default:"--" }} km)
-                    </span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <!-- Acciones Solicitadas de la Card: "Ver Recorrido" e "Iniciar Recorrido" -->
-                <div class="circuit-card-actions">
-                    <!-- 1. Ver Recorrido: muestra el trazado en el mapa superior -->
-                    <a href="?circuito_id={{ c.id }}#circuito" data-circuito-id="{{ c.id }}" class="btn-card-select btn-ver-recorrido" title="Ver este recorrido en el mapa superior">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                        <span>Ver Recorrido</span>
-                    </a>
-
-                    <!-- 2. Iniciar Recorrido: lleva al login para ingresar a su panel -->
-                    <a href="{% if user.is_authenticated %}{% url 'mi_progreso' %}?circuito_id={{ c.id }}{% else %}{% url 'login' %}?next={% url 'mi_progreso' %}?circuito_id={{ c.id }}{% endif %}" class="btn-card-primary" title="Iniciar sesión para acceder al panel de participante">
-                        <i class="fa-solid fa-person-biking"></i>
-                        <span>Iniciar Recorrido</span>
-                    </a>
-                </div>
+        <div class="identidad-carousel-track" id="identidadTrack">
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_arriba.jpg' %}" data-title="Hornos Históricos de Malagueño">
+                <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Hornos Históricos</span><i class="fa-solid fa-expand"></i></div>
             </div>
-            {% empty %}
-            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: rgba(255, 255, 255, 0.06); border: 1.5px dashed rgba(255, 255, 255, 0.2); border-radius: 16px;">
-                <i class="fa-solid fa-route" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 0.75rem; display: block;"></i>
-                <h3 style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">Próximamente nuevos recorridos habilitados</h3>
-                <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1.25rem;">El municipio está diagramando los nuevos trazados para la comunidad.</p>
-                <a href="{% url 'circuitos_listado' %}" class="btn-fullscreen" style="display: inline-flex; width: auto; padding: 0.6rem 1.4rem;">
-                    <i class="fa-solid fa-compass" style="color: #16a34a;"></i>
-                    <span>Ver Directorio de Recorridos</span>
-                </a>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion.jpg' %}" data-title="Estación Ferroviaria de Malagueño">
+                <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación Ferroviaria de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Estación de Tren</span><i class="fa-solid fa-expand"></i></div>
             </div>
-            {% endfor %}
-        </div>
-
-        <!-- Botón Central de Explorar Más -->
-        <div class="explorar-mas-circuitos-row" style="text-align: center; margin-top: 2.75rem;">
-            <a href="{% url 'circuitos_listado' %}" class="btn-explorar-mas-circuitos" style="display: inline-flex; align-items: center; gap: 0.75rem; background: linear-gradient(135deg, #facc15 0%, #eab308 100%); color: #0f172a; padding: 0.95rem 2.25rem; border-radius: 999px; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; text-decoration: none; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35); transition: transform 0.2s, box-shadow 0.2s;">
-                <i class="fa-solid fa-compass" style="font-size: 1.1rem; color: #0f172a;"></i>
-                <span>Explorar Más Recorridos y Carreras</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-            <span style="display: block; font-size: 0.82rem; color: #cbd5e1; margin-top: 0.65rem;">
-                Consulta la red completa de recorridos oficiales, altimetrías y puntos de asistencia de Malagueño.
-            </span>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Iglesia y Plaza Central">
+                <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza Central" loading="lazy">
+                <div class="identidad-photo-caption"><span>Iglesia y Plaza</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla.jpg' %}" data-title="Región Norte: La Perla">
+                <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla" loading="lazy">
+                <div class="identidad-photo-caption"><span>La Perla</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cantera.jpg' %}" data-title="Canteras y Sierras de Malagueño">
+                <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Canteras y Sierras</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Caminatas y Senderos Comunitarios">
+                <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Caminata en Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Senderos y Caminata</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cruz.jpg' %}" data-title="Mirador de la Cruz">
+                <img src="{% static 'IMG/identidad/cruz.jpg' %}" alt="Mirador de la Cruz" loading="lazy">
+                <div class="identidad-photo-caption"><span>Mirador de la Cruz</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_cerca.jpg' %}" data-title="Patrimonio Calero - Hornos">
+                <img src="{% static 'IMG/identidad/horno_cerca.jpg' %}" alt="Patrimonio Calero" loading="lazy">
+                <div class="identidad-photo-caption"><span>Patrimonio Calero</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estructura_3.jpg' %}" data-title="Arquitectura Histórica">
+                <img src="{% static 'IMG/identidad/estructura_3.jpg' %}" alt="Arquitectura Histórica" loading="lazy">
+                <div class="identidad-photo-caption"><span>Arquitectura Histórica</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia.jpg' %}" data-title="Parroquia de Malagueño">
+                <img src="{% static 'IMG/identidad/iglesia.jpg' %}" alt="Parroquia de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Parroquia Local</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" data-title="Reserva y Naturaleza - La Perla">
+                <img src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" alt="Naturaleza en La Perla" loading="lazy">
+                <div class="identidad-photo-caption"><span>Naturaleza La Perla</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion_1.jpg' %}" data-title="Predio Ferroviario">
+                <img src="{% static 'IMG/identidad/estacion_1.jpg' %}" alt="Predio Ferroviario" loading="lazy">
+                <div class="identidad-photo-caption"><span>Predio Ferroviario</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_palza.jpg' %}" data-title="Plaza y Entorno Urbano">
+                <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Plaza y Entorno" loading="lazy">
+                <div class="identidad-photo-caption"><span>Entorno y Plaza</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/otro.jpg' %}" data-title="Postales de Malagueño">
+                <img src="{% static 'IMG/identidad/otro.jpg' %}" alt="Postales de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Postales Locales</span><i class="fa-solid fa-expand"></i></div>
+            </div>
         </div>
     </div>
 </section>
@@ -486,6 +587,17 @@
     </div>
 </section>
 
+<!-- Modal Lightbox de Galería -->
+<div class="identidad-lightbox" id="identidadLightbox" role="dialog" aria-modal="true" aria-label="Visor de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar visor"><i class="fa-solid fa-xmark"></i></button>
+    <button type="button" class="lightbox-prev" id="lightboxPrev" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="lightbox-inner">
+        <img id="lightboxImg" src="" alt="">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button type="button" class="lightbox-next" id="lightboxNext" aria-label="Foto siguiente"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+
 <!-- Formulario de Contacto (Ancla #contacto) -->
 <section id="contacto" style="display: none;"></section>
 
@@ -495,25 +607,100 @@
 <script src="{% static 'js/ciudadano/mapa_publico.js' %}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const tabBtns = document.querySelectorAll('#circuitos-disponibles .circuit-tab-btn');
-        const circuitCards = document.querySelectorAll('#circuitos-disponibles .circuit-single-card');
+        // 1. Carrusel del Hero
+        const heroSlides = Array.from(document.querySelectorAll('#heroCarouselBg .hero-slide'));
+        const heroDotsWrap = document.getElementById('heroCarouselDots');
+        const heroPrev = document.getElementById('heroPrevBtn');
+        const heroNext = document.getElementById('heroNextBtn');
+        let heroIdx = 0;
+        let heroTimer = null;
 
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                tabBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+        function mostrarSlideHero(nuevoIdx) {
+            if (!heroSlides.length) return;
+            heroSlides[heroIdx].classList.remove('active');
+            heroIdx = (nuevoIdx + heroSlides.length) % heroSlides.length;
+            heroSlides[heroIdx].classList.add('active');
+            if (heroDotsWrap) {
+                Array.from(heroDotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === heroIdx));
+            }
+        }
 
-                const filter = btn.getAttribute('data-filter');
-                circuitCards.forEach(card => {
-                    const tipo = card.getAttribute('data-tipo') || '';
-                    if (filter === 'todos' || tipo.includes(filter)) {
-                        card.style.display = 'flex';
-                    } else {
-                        card.style.display = 'none';
-                    }
+        function reiniciarAutoHero() {
+            if (heroTimer) clearInterval(heroTimer);
+            heroTimer = setInterval(() => mostrarSlideHero(heroIdx + 1), 5500);
+        }
+
+        if (heroSlides.length > 1) {
+            if (heroDotsWrap) {
+                heroSlides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Ver imagen ${i + 1}`);
+                    dot.addEventListener('click', () => { mostrarSlideHero(i); reiniciarAutoHero(); });
+                    heroDotsWrap.appendChild(dot);
                 });
-            });
+            }
+            if (heroPrev) heroPrev.addEventListener('click', () => { mostrarSlideHero(heroIdx - 1); reiniciarAutoHero(); });
+            if (heroNext) heroNext.addEventListener('click', () => { mostrarSlideHero(heroIdx + 1); reiniciarAutoHero(); });
+            reiniciarAutoHero();
+        }
+
+        // 2. Galería horizontal Identidad + Lightbox
+        const track = document.getElementById('identidadTrack');
+        const galPrev = document.getElementById('galeriaPrevBtn');
+        const galNext = document.getElementById('galeriaNextBtn');
+        if (track && galPrev && galNext) {
+            function getGaleriaStep() {
+                const firstCard = track.querySelector('.identidad-photo-card');
+                if (!firstCard) return 320;
+                const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 0);
+                return firstCard.getBoundingClientRect().width + gap;
+            }
+            galPrev.addEventListener('click', () => track.scrollBy({ left: -getGaleriaStep(), behavior: 'smooth' }));
+            galNext.addEventListener('click', () => track.scrollBy({ left: getGaleriaStep(), behavior: 'smooth' }));
+        }
+
+        const photoCards = Array.from(document.querySelectorAll('.sistema-inline-photo, .identidad-photo-card'));
+        const lightbox = document.getElementById('identidadLightbox');
+        const lbImg = document.getElementById('lightboxImg');
+        const lbCap = document.getElementById('lightboxCaption');
+        const lbClose = document.getElementById('lightboxClose');
+        const lbPrev = document.getElementById('lightboxPrev');
+        const lbNext = document.getElementById('lightboxNext');
+        let lbIdx = 0;
+
+        function abrirLightbox(idx) {
+            if (!photoCards.length || !lightbox) return;
+            lbIdx = (idx + photoCards.length) % photoCards.length;
+            const card = photoCards[lbIdx];
+            lbImg.src = card.getAttribute('data-src');
+            lbImg.alt = card.getAttribute('data-title');
+            lbCap.textContent = card.getAttribute('data-title');
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarLightbox() {
+            if (!lightbox) return;
+            lightbox.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        photoCards.forEach((card, i) => card.addEventListener('click', () => abrirLightbox(i)));
+        if (lbClose) lbClose.addEventListener('click', cerrarLightbox);
+        if (lbPrev) lbPrev.addEventListener('click', () => abrirLightbox(lbIdx - 1));
+        if (lbNext) lbNext.addEventListener('click', () => abrirLightbox(lbIdx + 1));
+        if (lightbox) {
+            lightbox.addEventListener('click', (e) => { if (e.target === lightbox) cerrarLightbox(); });
+        }
+        window.addEventListener('keydown', (e) => {
+            if (!lightbox || !lightbox.classList.contains('open')) return;
+            if (e.key === 'Escape') cerrarLightbox();
+            if (e.key === 'ArrowLeft') abrirLightbox(lbIdx - 1);
+            if (e.key === 'ArrowRight') abrirLightbox(lbIdx + 1);
         });
+
     });
 </script>
 {% endblock %}

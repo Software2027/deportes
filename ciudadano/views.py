@@ -13,9 +13,17 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from .models import CircuitoGeneral, SubCircuito, Noticia, ComercioAdherido, RecorridoCiclista, Ciclista, TIPOS_MOVILIDAD
-from .utils import calcular_distancia_total_puntos
+from .utils import (
+    calcular_distancia_total_puntos,
+    normalizar_dni,
+    normalizar_telefono,
+    telefonos_equivalentes,
+    buscar_ciclista_por_dni,
+    existe_telefono_registrado,
+)
 
 
 def index(request):
@@ -231,15 +239,17 @@ def comercio_detalle(request, pk):
 
 def contacto_view(request):
     """
-    Vista de Inscripción Oficial de Ciclistas y Contacto Municipal.
-    Permite a los ciclistas registrarse en los circuitos municipales,
-    dejando su solicitud en estado 'Pendiente' para validación del administrador.
+    Vista de Inscripción de Participantes y Contacto Municipal.
+    Valida que DNI, correo y teléfono no estén repetidos, crea la cuenta activa
+    de inmediato en estado 'Validado' e inicia sesión automáticamente (auto-login).
     """
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
-        dni = request.POST.get('dni', '').strip()
+        dni_raw = request.POST.get('dni', '').strip()
+        dni = normalizar_dni(dni_raw)
         email = request.POST.get('email', '').strip().lower()
         telefono = request.POST.get('telefono', '').strip()
+        genero = request.POST.get('genero', '').strip()
         club_entidad = request.POST.get('club_entidad', '').strip() or 'Independiente'
         nivel = request.POST.get('nivel', 'Aficionado').strip()
         contacto_emergencia = request.POST.get('contacto_emergencia', '').strip()
@@ -247,8 +257,17 @@ def contacto_view(request):
         observaciones = request.POST.get('observaciones', '').strip()
 
         # Validaciones de campos obligatorios
-        if not nombre or not dni or not email:
-            messages.error(request, "Por favor completa todos los campos obligatorios: Nombre, DNI y Correo Electrónico.")
+        if not nombre or not dni or not email or not telefono:
+            messages.error(request, "Por favor completa todos los campos obligatorios: Nombre, DNI, Correo Electrónico y Teléfono.")
+            return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
+
+        if len(dni) < 6 or len(dni) > 15:
+            messages.error(request, "Por favor ingresa un número de DNI válido (sin puntos ni espacios).")
+            return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
+
+        tel_digitos = normalizar_telefono(telefono)
+        if len(tel_digitos) < 7:
+            messages.error(request, "Por favor ingresa un número de teléfono válido (al menos 7 dígitos).")
             return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
 
         # Validación de Fecha de Nacimiento (límite entre 10 y 90 años)
@@ -271,61 +290,83 @@ def contacto_view(request):
             return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
 
         # Validación de Teléfono de Emergencia vs. Teléfono Personal
-        tel_digitos = re.sub(r'\D', '', telefono)
-        emerg_digitos = re.sub(r'\D', '', contacto_emergencia)
-        if tel_digitos and emerg_digitos:
-            # Si coinciden exactamente o uno es sufijo exacto del otro (ej. con o sin código de área)
-            if tel_digitos == emerg_digitos or (len(tel_digitos) >= 7 and len(emerg_digitos) >= 7 and (tel_digitos.endswith(emerg_digitos) or emerg_digitos.endswith(tel_digitos))):
-                messages.error(
-                    request,
-                    "El número de teléfono de contacto de emergencia debe ser distinto a tu número de teléfono personal."
-                )
-                return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
-
-        # Verificar duplicados por DNI (no repetidos en Ciclista ni en User)
-        if Ciclista.objects.filter(dni__iexact=dni).exists() or User.objects.filter(username__iexact=dni).exists():
+        emerg_digitos = normalizar_telefono(contacto_emergencia)
+        if tel_digitos and emerg_digitos and telefonos_equivalentes(tel_digitos, emerg_digitos):
             messages.error(
                 request,
-                f"El DNI {dni} ya se encuentra registrado en el padrón de ciclistas. "
-                f"Si ya te has inscripto, puedes verificar tu estado o iniciar sesión."
+                "El número de teléfono de contacto de emergencia debe ser distinto a tu número de teléfono personal."
             )
             return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
 
-        # Verificar duplicados por Email (no repetidos en Ciclista ni en User)
+        # Verificar duplicados por DNI (en Ciclista o User)
+        if buscar_ciclista_por_dni(dni) or User.objects.filter(username__iexact=dni).exists():
+            messages.error(
+                request,
+                f"El DNI {dni} ya se encuentra registrado en el padrón. Puedes ingresar directamente con tu DNI."
+            )
+            return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
+
+        # Verificar duplicados por Email (en Ciclista o User)
         if Ciclista.objects.filter(email__iexact=email).exists() or User.objects.filter(email__iexact=email).exists():
             messages.error(
                 request,
                 f"El correo electrónico '{email}' ya se encuentra registrado en el sistema. "
-                f"Por favor utiliza otro correo o comunícate con la mesa de ayuda municipal."
+                f"Por favor utiliza otro correo o ingresa con tu DNI."
+            )
+            return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
+
+        # Verificar duplicados por Teléfono
+        if existe_telefono_registrado(telefono):
+            messages.error(
+                request,
+                f"El número de teléfono '{telefono}' ya se encuentra registrado por otro participante."
             )
             return render(request, 'ciudadano/contacto.html', {'datos': request.POST})
 
         # Capturar foto carnet opcional
         foto = request.FILES.get('foto')
 
-        # Crear nuevo Ciclista en estado Pendiente
-        ciclista = Ciclista.objects.create(
-            nombre=nombre,
-            dni=dni,
-            email=email,
-            telefono=telefono,
-            fecha_nacimiento=fecha_nacimiento,
-            club_entidad=club_entidad,
-            nivel=nivel,
-            contacto_emergencia=contacto_emergencia,
-            observaciones=observaciones,
-            foto=foto,
-            estado='Pendiente'
-        )
+        # Alta inmediata en estado Validado + creación de User + Auto-Login
+        with transaction.atomic():
+            user = User.objects.create_user(
+                username=dni,
+                email=email,
+                password=None,
+                first_name=nombre[:30]
+            )
+            user.set_unusable_password()
+            user.save()
+
+            ciclista = Ciclista.objects.create(
+                user=user,
+                nombre=nombre,
+                dni=dni,
+                email=email,
+                telefono=telefono,
+                genero=genero,
+                fecha_nacimiento=fecha_nacimiento,
+                club_entidad=club_entidad,
+                nivel=nivel,
+                contacto_emergencia=contacto_emergencia,
+                observaciones=observaciones,
+                foto=foto,
+                estado='Validado'
+            )
+
+        login(request, user)
+        request.session['tipo_sesion'] = 'ciclista'
+        request.session['ciclista_id'] = ciclista.id
 
         messages.success(
             request,
-            f"¡Inscripción registrada con éxito para {ciclista.nombre}! Tu solicitud ha quedado en estado PENDIENTE "
-            f"con identificador {ciclista.codigo_id}. La administración municipal revisará tu documentación y te notificará por correo."
+            f"¡Bienvenido/a {ciclista.nombre}! Tu inscripción ({ciclista.codigo_id}) se activó con éxito y ya estás dentro de tu panel."
         )
-        return redirect(request.path or 'contacto')
+        next_url = request.POST.get('next') or request.GET.get('next')
+        if next_url and next_url.startswith('/'):
+            return redirect(next_url)
+        return redirect('mi_progreso')
 
-    return render(request, 'ciudadano/contacto.html')
+    return render(request, 'ciudadano/contacto.html', {'next_url': request.GET.get('next', '')})
 
 
 def contacto_submit(request):
@@ -336,102 +377,104 @@ def contacto_submit(request):
 
 
 # ==============================================================================
-# Rutas de la App Ciclista (Fase 5 y Flujo de Acreditación Oficial)
+# Rutas de la App Participante (Acceso Simplificado por DNI)
 # ==============================================================================
 
 def login_view(request):
     """
-    Vista de autenticación oficial para ciclistas acreditados.
-    Permite iniciar sesión con DNI o Correo Electrónico (Gmail) y su Contraseña.
-    Verifica que la solicitud del ciclista se encuentre en estado 'Validado'.
+    Vista de acceso simplificado para participantes.
+    Permite ingresar directamente con el DNI (sin contraseña) una vez registrado.
+    Las cuentas administrativas (staff/superuser) son redirigidas al acceso interno.
     """
     # Si ya está autenticado con sesión de ciclista, redirigir a mi progreso
     if request.user.is_authenticated and request.session.get('tipo_sesion') == 'ciclista':
         return redirect('mi_progreso')
 
     if request.method == 'POST':
-        identifier = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '').strip()
+        identifier_raw = request.POST.get('username', '').strip()
+        dni = normalizar_dni(identifier_raw)
 
-        if not identifier or not password:
-            messages.error(request, "Por favor ingresa tu DNI o Correo Electrónico y tu Contraseña.")
-            return render(request, 'ciudadano/login.html', {'initial_username': identifier})
+        if not dni:
+            messages.error(request, "Por favor ingresa tu número de DNI (sin puntos ni espacios).")
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
 
-        # Buscar usuario Django por username (DNI) o email (Gmail)
-        user = User.objects.filter(
-            Q(email__iexact=identifier) | Q(username__iexact=identifier)
-        ).first()
+        # Buscar participante por DNI normalizado
+        ciclista = buscar_ciclista_por_dni(dni)
 
-        if not user:
-            # Si no existe usuario en auth_user, verificar si hay un Ciclista pendiente o rechazado
-            ciclista_candidato = Ciclista.objects.filter(
-                Q(email__iexact=identifier) | Q(dni__iexact=identifier)
-            ).first()
-
-            if ciclista_candidato:
-                if ciclista_candidato.estado == 'Pendiente':
-                    messages.warning(
-                        request,
-                        f"Hola {ciclista_candidato.nombre}. Tu solicitud ({ciclista_candidato.codigo_id}) "
-                        f"aún está en estado PENDIENTE de revisión municipal. Te notificaremos cuando el administrador la apruebe."
-                    )
-                elif ciclista_candidato.estado == 'Rechazado':
-                    messages.error(
-                        request,
-                        f"La solicitud ({ciclista_candidato.codigo_id}) de {ciclista_candidato.nombre} ha sido RECHAZADA. "
-                        f"Comunícate con la Dirección de Deportes de Malagueño."
-                    )
-                else:
-                    messages.error(request, "Las credenciales ingresadas son incorrectas.")
-            else:
-                messages.error(request, "No existe ninguna cuenta asociada a ese DNI o Correo Electrónico.")
-
-            return render(request, 'ciudadano/login.html', {'initial_username': identifier})
-
-        # Verificar contraseña
-        if not user.check_password(password):
-            messages.error(request, "Contraseña incorrecta. Por favor verifica tus credenciales.")
-            return render(request, 'ciudadano/login.html', {'initial_username': identifier})
-
-        # Verificar estado del Ciclista asociado
-        ciclista = getattr(user, 'perfil_ciclista', None)
         if not ciclista:
-            ciclista = Ciclista.objects.filter(
-                Q(user=user) | Q(email__iexact=user.email) | Q(dni__iexact=user.username)
+            # Proteger cuentas administrativas si intentan usar el acceso público
+            admin_user = User.objects.filter(
+                Q(username__iexact=identifier_raw) | Q(username__iexact=dni) | Q(email__iexact=identifier_raw)
+            ).filter(Q(is_staff=True) | Q(is_superuser=True)).first()
+            if admin_user:
+                messages.info(
+                    request,
+                    "Has ingresado un identificador correspondiente a un Administrador Municipal. "
+                    "Por favor ingresa con tu contraseña por el Acceso Interno."
+                )
+                return redirect('panel_login')
+
+            messages.error(
+                request,
+                f"No encontramos ningún participante registrado con el DNI {dni}. "
+                f"Completa tu inscripción para comenzar de inmediato."
+            )
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
+
+        if ciclista.estado == 'Rechazado':
+            messages.error(
+                request,
+                f"Tu registro ({ciclista.codigo_id}) fue deshabilitado por la organización. "
+                f"Comunícate con la Dirección de Deportes de Malagueño."
+            )
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
+
+        if ciclista.estado == 'Inactivo':
+            messages.error(
+                request,
+                f"Tu cuenta ({ciclista.codigo_id}) se encuentra desactivada por la organización. "
+                f"Comunícate con la Dirección de Deportes de Malagueño."
+            )
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
+
+        if ciclista.estado == 'Pendiente':
+            messages.warning(
+                request,
+                f"Hola {ciclista.nombre}. Tu registro ({ciclista.codigo_id}) está pendiente de habilitación."
+            )
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
+
+        if ciclista.estado != 'Validado':
+            messages.error(request, "Tu cuenta no se encuentra habilitada para ingresar.")
+            return render(request, 'ciudadano/login.html', {'initial_username': identifier_raw})
+
+        # Garantizar que el participante tenga User vinculado (compatibilidad con registros previos)
+        user = ciclista.user
+        if not user:
+            user = User.objects.filter(
+                Q(username__iexact=ciclista.dni) | Q(email__iexact=ciclista.email)
             ).first()
-
-        if ciclista:
-            if ciclista.estado == 'Pendiente':
-                messages.warning(
-                    request,
-                    f"Hola {ciclista.nombre}. Tu solicitud ({ciclista.codigo_id}) aún se encuentra PENDIENTE de aprobación."
+            if not user:
+                user = User.objects.create_user(
+                    username=ciclista.dni,
+                    email=ciclista.email,
+                    password=None,
+                    first_name=ciclista.nombre[:30]
                 )
-                return render(request, 'ciudadano/login.html', {'initial_username': identifier})
-            elif ciclista.estado == 'Rechazado':
-                messages.error(
-                    request,
-                    f"Tu solicitud ({ciclista.codigo_id}) ha sido rechazada por la administración municipal."
-                )
-                return render(request, 'ciudadano/login.html', {'initial_username': identifier})
-            elif ciclista.estado != 'Validado':
-                messages.error(request, "Tu cuenta de ciclista no se encuentra habilitada para ingresar.")
-                return render(request, 'ciudadano/login.html', {'initial_username': identifier})
+                user.set_unusable_password()
+                user.save()
+            ciclista.user = user
+            ciclista.save(update_fields=['user'])
 
-        # Si el usuario es administrador/staff y no tiene perfil de ciclista acreditado,
-        # indicarle que debe utilizar el portal interno de gestión
-        if (user.is_staff or user.is_superuser) and not ciclista:
+        # Proteger si el usuario vinculado es staff/superuser sin ser participante
+        if (user.is_staff or user.is_superuser) and not getattr(user, 'perfil_ciclista', None):
             messages.info(
                 request,
-                "Has ingresado credenciales correspondientes a un Administrador Municipal. "
-                "Para acceder a la consola de gestión, por favor ingresa por el Acceso Interno."
+                "Por favor ingresa con tu contraseña por el Acceso Interno del Panel."
             )
             return redirect('panel_login')
 
-        if not ciclista:
-            messages.error(request, "No se encontró un perfil de ciclista acreditado para este usuario.")
-            return render(request, 'ciudadano/login.html', {'initial_username': identifier})
-
-        # Iniciar sesión oficial de Django y etiquetar sesión de ciclista
+        # Auto-login directo por DNI
         login(request, user)
         request.session['tipo_sesion'] = 'ciclista'
         request.session['ciclista_id'] = ciclista.id

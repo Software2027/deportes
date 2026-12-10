@@ -24,7 +24,14 @@ from ciudadano.models import (
     RecorridoCiclista, Noticia, RegistroGPS, Ciclista, PuntosTramo, ParadaRecorrido,
     TIPOS_MOVILIDAD, DIFICULTADES_CIRCUITO
 )
-from ciudadano.utils import calcular_distancia_metros
+from ciudadano.utils import (
+    calcular_distancia_metros,
+    normalizar_dni,
+    normalizar_telefono,
+    telefonos_equivalentes,
+    buscar_ciclista_por_dni,
+    existe_telefono_registrado,
+)
 
 
 def requiere_staff(view_func):
@@ -410,6 +417,39 @@ def dashboard_view(request):
                     'consumos': '0 comercios'
                 })
 
+    # 7.1. Distribución por Género de Participantes
+    total_ciclistas_gen = Ciclista.objects.count()
+    conteo_genero = dict(
+        Ciclista.objects.values_list('genero').annotate(total=Count('id'))
+    )
+    categorias_genero = [
+        ('Masculino', 'Masculino', '#0284c7'),
+        ('Femenino', 'Femenino', '#db2777'),
+        ('Otro', 'Otro', '#7c3aed'),
+        ('Prefiero no decir', 'Prefiero no decir', '#64748b'),
+    ]
+    estadisticas_genero = []
+    asignados_gen = 0
+    for clave, etiqueta, color in categorias_genero:
+        cant = conteo_genero.get(clave, 0)
+        asignados_gen += cant
+        porc = int(round((cant / total_ciclistas_gen) * 100)) if total_ciclistas_gen > 0 else 0
+        estadisticas_genero.append({
+            'label': etiqueta,
+            'cantidad': cant,
+            'porcentaje': porc,
+            'color': color,
+        })
+    sin_especificar = max(0, total_ciclistas_gen - asignados_gen)
+    if sin_especificar > 0:
+        porc_sin = int(round((sin_especificar / total_ciclistas_gen) * 100)) if total_ciclistas_gen > 0 else 0
+        estadisticas_genero.append({
+            'label': 'Sin especificar',
+            'cantidad': sin_especificar,
+            'porcentaje': porc_sin,
+            'color': '#94a3b8',
+        })
+
     # Serialización de etapas para el trazado del circuito activo
     subcircuitos_json = []
     if circuito_activo:
@@ -454,6 +494,8 @@ def dashboard_view(request):
         'grafico': grafico_semanal,
         'actividad_reciente': actividad_reciente,
         'impacto_comercial': impacto_comercial,
+        'estadisticas_genero': estadisticas_genero,
+        'total_genero': total_ciclistas_gen,
         'subcircuitos_json': subcircuitos_json,
         'comercios_json': comercios_json,
     }
@@ -484,14 +526,20 @@ def ciclistas_list_view(request):
     """
     queryset = Ciclista.objects.all().order_by('id')
 
-    # Filtro por búsqueda de texto (Nombre, DNI, Email, Club o Código CIC-xxx)
+    # Filtro por búsqueda de texto (Nombre, DNI, Email, Club o Código PART-xxx)
     query = request.GET.get('q', '').strip()
     if query:
-        # Si busca formato CIC-xxx o número
+        # Si busca formato PART-xxx, CIC-xxx o número
         id_query = None
-        if query.upper().startswith('CIC-'):
+        query_up = query.upper()
+        if query_up.startswith('PART-'):
             try:
-                id_query = int(query.upper().replace('CIC-', ''))
+                id_query = int(query_up.replace('PART-', ''))
+            except ValueError:
+                pass
+        elif query_up.startswith('CIC-'):
+            try:
+                id_query = int(query_up.replace('CIC-', ''))
             except ValueError:
                 pass
         elif query.isdigit():
@@ -503,9 +551,9 @@ def ciclistas_list_view(request):
 
         queryset = queryset.filter(filter_q)
 
-    # Filtro por Estado (Validado, Pendiente, Rechazado)
+    # Filtro por Estado (Validado, Inactivo, Pendiente, Rechazado)
     estado_filtro = request.GET.get('estado', '').strip()
-    if estado_filtro in ['Validado', 'Pendiente', 'Rechazado']:
+    if estado_filtro in ['Validado', 'Inactivo', 'Pendiente', 'Rechazado']:
         queryset = queryset.filter(estado=estado_filtro)
 
     total_filtrados = queryset.count()
@@ -546,14 +594,15 @@ def ciclista_create_view(request):
     """
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
-        email = request.POST.get('email', '').strip()
-        dni = request.POST.get('dni', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        dni = normalizar_dni(request.POST.get('dni', ''))
         telefono = request.POST.get('telefono', '').strip()
+        genero = request.POST.get('genero', '').strip()
         contacto_emergencia = request.POST.get('contacto_emergencia', '').strip()
         fecha_nacimiento = request.POST.get('fecha_nacimiento', '').strip() or None
         club_entidad = request.POST.get('club_entidad', 'Independiente').strip()
         nivel = request.POST.get('nivel', 'Aficionado')
-        estado = request.POST.get('estado', 'Pendiente')
+        estado = request.POST.get('estado', 'Validado')
         observaciones = request.POST.get('observaciones', '').strip()
         foto = request.FILES.get('foto')
         clave_asignada = request.POST.get('clave_asignada', '').strip()
@@ -583,23 +632,26 @@ def ciclista_create_view(request):
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
 
         # Validación de Teléfono de Emergencia vs. Teléfono Personal
-        tel_digitos = re.sub(r'\D', '', telefono)
-        emerg_digitos = re.sub(r'\D', '', contacto_emergencia)
-        if tel_digitos and emerg_digitos:
-            if tel_digitos == emerg_digitos or (len(tel_digitos) >= 7 and len(emerg_digitos) >= 7 and (tel_digitos.endswith(emerg_digitos) or emerg_digitos.endswith(tel_digitos))):
-                messages.error(
-                    request,
-                    "El número de teléfono de contacto de emergencia debe ser distinto al teléfono personal del ciclista."
-                )
-                return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
-
-        # Validaciones de duplicados
-        if Ciclista.objects.filter(email__iexact=email).exists():
-            messages.error(request, f"Ya existe un ciclista registrado con el correo {email}.")
+        tel_digitos = normalizar_telefono(telefono)
+        emerg_digitos = normalizar_telefono(contacto_emergencia)
+        if tel_digitos and emerg_digitos and telefonos_equivalentes(tel_digitos, emerg_digitos):
+            messages.error(
+                request,
+                "El número de teléfono de contacto de emergencia debe ser distinto al teléfono personal del participante."
+            )
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
 
-        if Ciclista.objects.filter(dni__iexact=dni).exists():
-            messages.error(request, f"Ya existe un ciclista registrado con el DNI {dni}.")
+        # Validaciones de duplicados (Correo, DNI, Teléfono)
+        if Ciclista.objects.filter(email__iexact=email).exists():
+            messages.error(request, f"Ya existe un participante registrado con el correo {email}.")
+            return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
+
+        if buscar_ciclista_por_dni(dni):
+            messages.error(request, f"Ya existe un participante registrado con el DNI {dni}.")
+            return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
+
+        if telefono and existe_telefono_registrado(telefono):
+            messages.error(request, f"Ya existe un participante registrado con el teléfono {telefono}.")
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'modo': 'crear', 'ciclista': request.POST})
 
         nuevo_ciclista = Ciclista.objects.create(
@@ -608,6 +660,7 @@ def ciclista_create_view(request):
             dni=dni,
             fecha_nacimiento=fecha_nacimiento,
             telefono=telefono,
+            genero=genero,
             contacto_emergencia=contacto_emergencia,
             club_entidad=club_entidad or "Independiente",
             nivel=nivel,
@@ -617,13 +670,18 @@ def ciclista_create_view(request):
             clave_asignada=clave_asignada
         )
 
-        if estado == 'Validado' and clave_asignada:
-            user = User.objects.create_user(
-                username=dni,
-                email=email,
-                password=clave_asignada,
-                first_name=nombre[:30]
-            )
+        if estado == 'Validado':
+            user = User.objects.filter(Q(username__iexact=dni) | Q(email__iexact=email)).first()
+            if not user:
+                user = User.objects.create_user(
+                    username=dni,
+                    email=email,
+                    password=clave_asignada or None,
+                    first_name=nombre[:30]
+                )
+                if not clave_asignada:
+                    user.set_unusable_password()
+                    user.save()
             nuevo_ciclista.user = user
             nuevo_ciclista.save()
 
@@ -655,10 +713,11 @@ def ciclista_edit_view(request, pk):
 
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
-        email = request.POST.get('email', '').strip()
-        dni = request.POST.get('dni', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        dni = normalizar_dni(request.POST.get('dni', ''))
         fecha_nac = request.POST.get('fecha_nacimiento', '').strip()
         telefono = request.POST.get('telefono', '').strip()
+        genero = request.POST.get('genero', '').strip()
         contacto_emergencia = request.POST.get('contacto_emergencia', '').strip()
 
         # Validaciones de campos obligatorios
@@ -686,23 +745,26 @@ def ciclista_edit_view(request, pk):
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
 
         # Validación de Teléfono de Emergencia vs. Personal
-        tel_digitos = re.sub(r'\D', '', telefono)
-        emerg_digitos = re.sub(r'\D', '', contacto_emergencia)
-        if tel_digitos and emerg_digitos:
-            if tel_digitos == emerg_digitos or (len(tel_digitos) >= 7 and len(emerg_digitos) >= 7 and (tel_digitos.endswith(emerg_digitos) or emerg_digitos.endswith(tel_digitos))):
-                messages.error(
-                    request,
-                    "El número de teléfono de contacto de emergencia debe ser distinto al teléfono personal del ciclista."
-                )
-                return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
-
-        # Validaciones de duplicados excluyendo el propio ciclista
-        if Ciclista.objects.filter(email__iexact=email).exclude(pk=ciclista.pk).exists():
-            messages.error(request, f"Ya existe otro ciclista registrado con el correo {email}.")
+        tel_digitos = normalizar_telefono(telefono)
+        emerg_digitos = normalizar_telefono(contacto_emergencia)
+        if tel_digitos and emerg_digitos and telefonos_equivalentes(tel_digitos, emerg_digitos):
+            messages.error(
+                request,
+                "El número de teléfono de contacto de emergencia debe ser distinto al teléfono personal del participante."
+            )
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
 
-        if Ciclista.objects.filter(dni__iexact=dni).exclude(pk=ciclista.pk).exists():
-            messages.error(request, f"Ya existe otro ciclista registrado con el DNI {dni}.")
+        # Validaciones de duplicados excluyendo el propio participante
+        if Ciclista.objects.filter(email__iexact=email).exclude(pk=ciclista.pk).exists():
+            messages.error(request, f"Ya existe otro participante registrado con el correo {email}.")
+            return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
+
+        if buscar_ciclista_por_dni(dni, exclude_pk=ciclista.pk):
+            messages.error(request, f"Ya existe otro participante registrado con el DNI {dni}.")
+            return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
+
+        if telefono and existe_telefono_registrado(telefono, exclude_pk=ciclista.pk):
+            messages.error(request, f"Ya existe otro participante registrado con el teléfono {telefono}.")
             return render(request, 'panel/gestion_ciclistas/form_ciclistas.html', {'ciclista': ciclista, 'modo': 'editar'})
 
         ciclista.nombre = nombre
@@ -710,11 +772,16 @@ def ciclista_edit_view(request, pk):
         ciclista.dni = dni
         ciclista.fecha_nacimiento = fn_date
         ciclista.telefono = telefono
+        ciclista.genero = request.POST.get('genero', ciclista.genero).strip()
         ciclista.contacto_emergencia = contacto_emergencia
         ciclista.club_entidad = request.POST.get('club_entidad', ciclista.club_entidad).strip()
         ciclista.nivel = request.POST.get('nivel', ciclista.nivel)
         ciclista.estado = request.POST.get('estado', ciclista.estado)
         ciclista.observaciones = request.POST.get('observaciones', ciclista.observaciones).strip()
+
+        if ciclista.user:
+            ciclista.user.is_active = (ciclista.estado == 'Validado')
+            ciclista.user.save(update_fields=['is_active'])
 
         # Actualización de clave asignada (solo admin / staff)
         nueva_clave = request.POST.get('clave_asignada', '').strip()
@@ -779,21 +846,15 @@ def ciclista_cambiar_estado_view(request, pk, nuevo_estado):
     rechazarla ('Rechazado') o mantenerla 'Pendiente'.
     """
     ciclista = get_object_or_404(Ciclista, pk=pk)
-    if nuevo_estado in ['Validado', 'Pendiente', 'Rechazado']:
+    if nuevo_estado in ['Validado', 'Inactivo', 'Pendiente', 'Rechazado']:
         if nuevo_estado == 'Validado':
-            # Obtener contraseña provista por el admin o generar una por defecto
+            estado_anterior = ciclista.estado
+            # Obtener contraseña provista por el admin o generar una por defecto si aplica
             password = request.POST.get('password', '').strip()
             if not password:
                 password = request.GET.get('password', '').strip()
 
-            if not password:
-                # Clave legible por defecto: Muni + últimos 4 dígitos del DNI (o 2026) + signo !
-                ultimos_digitos = ''.join(c for c in ciclista.dni if c.isdigit())[-4:]
-                if len(ultimos_digitos) < 4:
-                    ultimos_digitos = '2026'
-                password = f"Muni{ultimos_digitos}!"
-
-            # Buscar o crear cuenta de usuario Django (con contraseña hasheada)
+            # Buscar o crear cuenta de usuario Django
             user = ciclista.user
             if not user:
                 user = User.objects.filter(
@@ -804,26 +865,46 @@ def ciclista_cambiar_estado_view(request, pk, nuevo_estado):
                 user.username = ciclista.dni
                 user.email = ciclista.email
                 user.first_name = ciclista.nombre[:30]
-                user.set_password(password)  # HASHEADA con PBKDF2/SHA256
+                if password:
+                    user.set_password(password)
                 user.is_active = True
                 user.save()
             else:
                 user = User.objects.create_user(
                     username=ciclista.dni,
                     email=ciclista.email,
-                    password=password,  # HASHEADA con PBKDF2/SHA256
+                    password=password or None,
                     first_name=ciclista.nombre[:30]
                 )
+                if not password:
+                    user.set_unusable_password()
+                    user.save()
 
             ciclista.user = user
-            ciclista.clave_asignada = password  # GUARDADA legible solo para el Administrador
+            if password:
+                ciclista.clave_asignada = password
             ciclista.estado = 'Validado'
             ciclista.save()
 
-            messages.success(
+            if estado_anterior == 'Inactivo':
+                messages.success(
+                    request,
+                    f"El participante {ciclista.nombre} ({ciclista.codigo_id}) ha sido reactivado con éxito."
+                )
+            else:
+                messages.success(
+                    request,
+                    f"¡Participante activado! {ciclista.nombre} ({ciclista.codigo_id}) ya puede ingresar con su DNI '{ciclista.dni}'."
+                )
+        elif nuevo_estado == 'Inactivo':
+            ciclista.estado = 'Inactivo'
+            if ciclista.user:
+                ciclista.user.is_active = False
+                ciclista.user.save(update_fields=['is_active'])
+            ciclista.save()
+            messages.warning(
                 request,
-                f"¡Inscripción aprobada! El ciclista {ciclista.nombre} ({ciclista.codigo_id}) ha sido dado de alta. "
-                f"Credenciales de acceso: Gmail/DNI: '{ciclista.email}' / '{ciclista.dni}' — Contraseña: '{password}'."
+                f"El participante {ciclista.nombre} ({ciclista.codigo_id}) ha sido desactivado y no podrá ingresar hasta ser reactivado."
             )
         elif nuevo_estado == 'Rechazado':
             nombre_ciclista = ciclista.nombre
@@ -857,7 +938,7 @@ def ciclistas_exportar_csv_view(request):
     response['Content-Disposition'] = 'attachment; filename="ciclistas_malagueno.csv"'
 
     writer = csv.writer(response)
-    writer.writerow(['ID', 'Nombre', 'Email', 'DNI', 'Club/Entidad', 'Nivel', 'Estado', 'Telefono', 'Fecha Registro'])
+    writer.writerow(['ID', 'Nombre', 'Email', 'DNI', 'Genero', 'Club/Entidad', 'Nivel', 'Estado', 'Telefono', 'Fecha Registro'])
 
     for c in Ciclista.objects.all().order_by('id'):
         writer.writerow([
@@ -865,6 +946,7 @@ def ciclistas_exportar_csv_view(request):
             c.nombre,
             c.email,
             c.dni,
+            c.genero or 'Sin especificar',
             c.club_entidad,
             c.nivel,
             c.estado,

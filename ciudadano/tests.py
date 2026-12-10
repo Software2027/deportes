@@ -328,47 +328,66 @@ class PublicViewsTestCase(TestCase):
         img_io.seek(0)
         foto_carnet = SimpleUploadedFile("Mi Foto Carnet (2026).JPG", img_io.read(), content_type="image/jpeg")
 
-        # POST: Envío de ficha de ciclista con foto carnet
+        # POST: Envío de ficha de participante con foto carnet -> Alta inmediata + Auto-login
         data = {
             'nombre': 'Martín Ciclista',
-            'dni': '38123456',
+            'dni': '38.123.456',
             'email': 'martin@ciclismo.com',
             'telefono': '3514980000',
             'fecha_nacimiento': '1995-05-15',
+            'genero': 'Masculino',
             'club_entidad': 'Club Ciclista Malagueño',
             'nivel': 'Pro',
             'contacto_emergencia': 'Laura - 3519876543',
             'observaciones': 'Sin alergias conocidas.',
             'foto': foto_carnet
         }
-        res_post = self.client.post('/contacto/', data, follow=True)
-        self.assertEqual(res_post.status_code, 200)
-        self.assertContains(res_post, "Inscripción registrada con éxito")
-        self.assertContains(res_post, "PENDIENTE")
+        res_post = self.client.post('/contacto/', data, follow=False)
+        self.assertEqual(res_post.status_code, 302)
+        self.assertIn('/mi-progreso/', res_post['Location'])
 
-        # Verificar que el Ciclista se guardó en BD con estado Pendiente y foto normalizada
+        # Verificar que el Participante se guardó en BD con estado Validado, DNI normalizado, prefijo PART-, género y sesión
         ciclista = Ciclista.objects.filter(dni='38123456').first()
         self.assertIsNotNone(ciclista)
         self.assertEqual(ciclista.nombre, 'Martín Ciclista')
-        self.assertEqual(ciclista.estado, 'Pendiente')
+        self.assertEqual(ciclista.estado, 'Validado')
+        self.assertEqual(ciclista.genero, 'Masculino')
+        self.assertTrue(ciclista.codigo_id.startswith('PART-'))
+        self.assertIsNotNone(ciclista.user)
+        self.assertEqual(self.client.session.get('tipo_sesion'), 'ciclista')
         self.assertEqual(ciclista.nivel, 'Pro')
         self.assertTrue(bool(ciclista.foto))
         self.assertIn('ciclistas/mi_foto_carnet_2026', ciclista.foto.name.lower())
         self.assertTrue(os.path.isfile(ciclista.foto.path))
 
-        # Intento con DNI duplicado: debe rechazar
+        # Cerrar sesión para probar validaciones de duplicados
+        self.client.logout()
+
+        # Intento con DNI duplicado (con distinto formato): debe rechazar
         data_dni_dup = data.copy()
+        data_dni_dup['dni'] = '38123456'
         data_dni_dup['email'] = 'otro_email@test.com'
+        data_dni_dup['telefono'] = '3515551111'
         res_dni_dup = self.client.post('/contacto/', data_dni_dup, follow=True)
         self.assertEqual(res_dni_dup.status_code, 200)
-        self.assertContains(res_dni_dup, "ya se encuentra registrado en el padrón")
+        self.assertContains(res_dni_dup, "ya se encuentra registrado")
 
         # Intento con Email duplicado: debe rechazar
         data_email_dup = data.copy()
         data_email_dup['dni'] = '99999999'
+        data_email_dup['telefono'] = '3515552222'
         res_email_dup = self.client.post('/contacto/', data_email_dup, follow=True)
         self.assertEqual(res_email_dup.status_code, 200)
         self.assertContains(res_email_dup, "ya se encuentra registrado en el sistema")
+
+        # Intento con Teléfono duplicado (con guiones y prefijo): debe rechazar
+        data_tel_dup = data.copy()
+        data_tel_dup['dni'] = '88888888'
+        data_tel_dup['email'] = 'nuevo_correo@test.com'
+        data_tel_dup['telefono'] = '351 498-0000'
+        res_tel_dup = self.client.post('/contacto/', data_tel_dup, follow=True)
+        self.assertEqual(res_tel_dup.status_code, 200)
+        self.assertContains(res_tel_dup, "ya se encuentra registrado por otro participante")
 
         # Limpiar foto física creada en test
         if os.path.isfile(ciclista.foto.path):
@@ -382,21 +401,14 @@ class PublicViewsTestCase(TestCase):
         self.assertContains(response, 'href="/login/"')
 
     def test_login_page_render_get(self):
-        """Verifica que el login renderice correctamente con todos sus elementos y el Pop Up de recuperación."""
+        """Verifica que el login simplificado renderice correctamente solo con el campo DNI."""
         response = self.client.get('/login/')
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'ciudadano/login.html')
         self.assertContains(response, "Bienvenido")
-        self.assertContains(response, "DNI o Correo Electrónico")
-        self.assertContains(response, "Contraseña")
+        self.assertContains(response, "DNI / Documento")
         self.assertContains(response, "Ingresar")
         self.assertContains(response, "Registrarme en el evento")
-        self.assertContains(response, "¿Olvidaste tu contraseña?")
-        self.assertContains(response, "modalRecuperarPassword")
-        self.assertContains(response, "ciclismo@malagueno.gob.ar")
-        self.assertContains(response, "Nombre y Apellido")
-        self.assertContains(response, "Edad")
-        self.assertContains(response, "DNI")
 
     def test_ruta_inscripcion_alias(self):
         """Verifica que /inscripcion/ responda 200 con el formulario de inscripción."""
@@ -405,61 +417,67 @@ class PublicViewsTestCase(TestCase):
         self.assertTemplateUsed(res, 'ciudadano/contacto.html')
 
     def test_login_post_pase_directo(self):
-        """Verifica el flujo de autenticación real: validado (por Gmail o DNI), pendiente y contraseña errónea."""
-        # 1. Crear ciclista validado con su usuario Django
+        """Verifica el acceso simplificado por DNI: validado, rechazado, pendiente, inexistente y protección admin."""
+        # 1. Crear participante validado con su usuario Django
         user_validado = User.objects.create_user(
             username='40123456',
             email='mateo.ciclista@gmail.com',
-            password='password123',
+            password=None,
             first_name='Mateo'
         )
+        user_validado.set_unusable_password()
+        user_validado.save()
         Ciclista.objects.create(
             user=user_validado,
             nombre='Mateo Carrera',
             dni='40123456',
             email='mateo.ciclista@gmail.com',
+            telefono='3514001122',
             estado='Validado'
         )
 
-        # 2. Login exitoso con Gmail
-        res_email = self.client.post('/login/', {
-            'username': 'mateo.ciclista@gmail.com',
-            'password': 'password123'
-        }, follow=False)
-        self.assertEqual(res_email.status_code, 302)
-        self.assertIn('/mi-progreso/', res_email['Location'])
-
-        # 3. Login exitoso con DNI
-        self.client.logout()
+        # 2. Login exitoso con DNI (incluso con puntos)
         res_dni = self.client.post('/login/', {
-            'username': '40123456',
-            'password': 'password123'
+            'username': '40.123.456'
         }, follow=False)
         self.assertEqual(res_dni.status_code, 302)
         self.assertIn('/mi-progreso/', res_dni['Location'])
+        self.assertEqual(self.client.session.get('tipo_sesion'), 'ciclista')
 
-        # 4. Login rechazado con contraseña incorrecta
+        # 3. DNI inexistente rechazado
         self.client.logout()
-        res_pass_err = self.client.post('/login/', {
-            'username': '40123456',
-            'password': 'clave_incorrecta'
+        res_inex = self.client.post('/login/', {
+            'username': '99999999'
         }, follow=True)
-        self.assertEqual(res_pass_err.status_code, 200)
-        self.assertContains(res_pass_err, "Contraseña incorrecta")
+        self.assertEqual(res_inex.status_code, 200)
+        self.assertContains(res_inex, "No encontramos ningún participante")
 
-        # 5. Ciclista en estado Pendiente no puede ingresar
+        # 4. Participante en estado Rechazado no puede ingresar
         Ciclista.objects.create(
-            nombre='Aspirante Pendiente',
+            nombre='Aspirante Rechazado',
             dni='50123456',
-            email='aspirante@gmail.com',
-            estado='Pendiente'
+            email='rechazado@gmail.com',
+            telefono='3514003344',
+            estado='Rechazado'
         )
-        res_pend = self.client.post('/login/', {
-            'username': 'aspirante@gmail.com',
-            'password': 'cualquier_clave'
+        res_rech = self.client.post('/login/', {
+            'username': '50123456'
         }, follow=True)
-        self.assertEqual(res_pend.status_code, 200)
-        self.assertContains(res_pend, "PENDIENTE")
+        self.assertEqual(res_rech.status_code, 200)
+        self.assertContains(res_rech, "deshabilitado")
+
+        # 5. Cuenta administrativa no puede hacer auto-login por el portal público
+        User.objects.create_user(
+            username='99000111',
+            email='admin_test@malagueno.gob.ar',
+            password='AdminPass123!',
+            is_staff=True
+        )
+        res_adm = self.client.post('/login/', {
+            'username': '99000111'
+        }, follow=False)
+        self.assertEqual(res_adm.status_code, 302)
+        self.assertIn('/panel/login/', res_adm['Location'])
 
     def test_mi_progreso_render_autenticado(self):
         """Verifica que un ciclista autenticado pueda ver su panel con KPIs y subcircuitos."""
@@ -731,6 +749,16 @@ class RecorridoLargadaYParadaTestCase(TestCase):
         self.assertEqual(response.status_code, 500)
         self.assertContains(response, "CÓDIGO 500", status_code=500)
         self.assertContains(response, "Ocurrió un inconveniente temporal", status_code=500)
+
+    def test_csrf_failure_renders_403_template(self):
+        """Un fallo CSRF debe renderizar la plantilla institucional errores/403.html."""
+        from django.test import Client
+        csrf_client = Client(enforce_csrf_checks=True)
+        response = csrf_client.post('/panel/login/', {'email': 'admin@test.com', 'password': '123'})
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, 'errores/403.html')
+        self.assertContains(response, "CÓDIGO 403", status_code=403)
+        self.assertContains(response, "Tu sesión de formulario expiró", status_code=403)
 
 
 

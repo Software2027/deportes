@@ -86,6 +86,7 @@ class PanelLoginDashboardTests(TestCase):
         self.assertContains(response, 'Impacto Comercial Local')
         self.assertContains(response, 'Gestión de Participantes')
         self.assertContains(response, 'Control de Recorridos')
+        self.assertContains(response, 'Distribución por Género')
         self.assertContains(response, 'dashboardQuickActions')
 
     def test_logout_admin(self):
@@ -235,13 +236,28 @@ class PanelLoginDashboardTests(TestCase):
         self.assertTrue(c.user.check_password('ClaveSegura2026!'))
         self.assertEqual(c.clave_asignada, 'ClaveSegura2026!')
 
-        # Verificar que el formulario en modo ver muestre la clave asignada al administrador
+        # Verificar que el formulario en modo ver cargue la ficha del participante sin el campo de clave
         res_ficha = self.client.get(reverse('panel_ciclista_ver', kwargs={'pk': c.id}))
         self.assertEqual(res_ficha.status_code, 200)
-        self.assertContains(res_ficha, 'Clave Asignada del Participante')
-        self.assertContains(res_ficha, 'ClaveSegura2026!')
+        self.assertContains(res_ficha, 'Ciclista Candidato')
+        self.assertNotContains(res_ficha, 'Clave Asignada del Participante')
 
-        # 2. El admin rechaza la solicitud: se debe eliminar el registro e imagen física de media/ciclistas
+        # 2. El admin desactiva al participante (Inactivo): conserva sus datos pero no puede ingresar
+        url_desactivar = reverse('panel_ciclista_cambiar_estado', kwargs={'pk': c.id, 'nuevo_estado': 'Inactivo'})
+        res_inact = self.client.post(url_desactivar, follow=True)
+        self.assertEqual(res_inact.status_code, 200)
+        c.refresh_from_db()
+        self.assertEqual(c.estado, 'Inactivo')
+        self.assertFalse(c.user.is_active)
+
+        # Reactivar al participante
+        res_react = self.client.post(url_validar, follow=True)
+        self.assertEqual(res_react.status_code, 200)
+        c.refresh_from_db()
+        self.assertEqual(c.estado, 'Validado')
+        self.assertTrue(c.user.is_active)
+
+        # 3. El admin rechaza la solicitud: se debe eliminar el registro e imagen física de media/ciclistas
         url_rechazar = reverse('panel_ciclista_cambiar_estado', kwargs={'pk': c.id, 'nuevo_estado': 'Rechazado'})
         res_rech = self.client.get(url_rechazar, follow=True)
         self.assertEqual(res_rech.status_code, 200)

@@ -292,6 +292,17 @@
         margin-top: 2.5rem;
         padding-top: 1.75rem;
     }
+
+    .contacto-form-row-2 {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+}
+
+.contacto-form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
 }
 
 .info-channel-card {

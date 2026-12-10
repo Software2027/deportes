@@ -146,6 +146,18 @@
                     <input type="text" id="id_club_entidad" name="club_entidad" value="{{ ciclista.club_entidad|default:'Independiente' }}" class="form-control-input" {% if modo == 'ver' %}disabled{% endif %} placeholder="Ej: Veloz Ciclo Club">
                 </div>
 
+                <!-- Género -->
+                <div class="form-group">
+                    <label class="form-label" for="id_genero">Género</label>
+                    <select id="id_genero" name="genero" class="form-control-select" {% if modo == 'ver' %}disabled{% endif %}>
+                        <option value="" {% if not ciclista.genero %}selected{% endif %}>Sin especificar</option>
+                        <option value="Masculino" {% if ciclista.genero == 'Masculino' %}selected{% endif %}>Masculino</option>
+                        <option value="Femenino" {% if ciclista.genero == 'Femenino' %}selected{% endif %}>Femenino</option>
+                        <option value="Otro" {% if ciclista.genero == 'Otro' %}selected{% endif %}>Otro</option>
+                        <option value="Prefiero no decir" {% if ciclista.genero == 'Prefiero no decir' %}selected{% endif %}>Prefiero no decir</option>
+                    </select>
+                </div>
+
                 <!-- Nivel -->
                 <div class="form-group">
                     <label class="form-label" for="id_nivel">Nivel de Competencia</label>
@@ -158,10 +170,11 @@
 
                 <!-- Estado de Validación -->
                 <div class="form-group">
-                    <label class="form-label" for="id_estado">Estado de Validación *</label>
+                    <label class="form-label" for="id_estado">Estado *</label>
                     <select id="id_estado" name="estado" class="form-control-select" {% if modo == 'ver' %}disabled{% endif %}>
+                        <option value="Validado" {% if ciclista.estado == 'Validado' or not ciclista %}selected{% endif %}>Activo / Validado</option>
+                        <option value="Inactivo" {% if ciclista.estado == 'Inactivo' %}selected{% endif %}>Inactivo (Desactivado)</option>
                         <option value="Pendiente" {% if ciclista.estado == 'Pendiente' %}selected{% endif %}>Pendiente (En revisión)</option>
-                        <option value="Validado" {% if ciclista.estado == 'Validado' %}selected{% endif %}>Validado (Acreditado)</option>
                         <option value="Rechazado" {% if ciclista.estado == 'Rechazado' %}selected{% endif %}>Rechazado</option>
                     </select>
                 </div>
@@ -194,62 +207,6 @@
                     <label class="form-label" for="id_observaciones">Observaciones / Notas de Validación</label>
                     <textarea id="id_observaciones" name="observaciones" rows="3" class="form-control-textarea" {% if modo == 'ver' %}disabled{% endif %} placeholder="Detalles de certificado médico, apto físico o notas administrativas...">{{ ciclista.observaciones|default:'' }}</textarea>
                 </div>
-
-                <!-- Credencial de Acceso / Clave Asignada (CONFIDENCIAL: SOLO ROL ADMINISTRADOR) -->
-                {% if request.user.is_superuser or request.user.is_staff %}
-                <div class="form-group form-group-full" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 1.15rem 1.35rem; margin-top: 0.5rem;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
-                        <label class="form-label" style="margin: 0; color: #0b381e; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem;">
-                            <i class="fa-solid fa-key" style="color: #ca8a04;"></i>
-                            <span>Clave Asignada del Participante</span>
-                            <span style="font-size: 0.72rem; background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.6rem; border-radius: 9999px; font-weight: 700; text-transform: uppercase;">
-                                <i class="fa-solid fa-shield-halved"></i> Solo Administrador
-                            </span>
-                        </label>
-                    </div>
-
-                    <p style="font-size: 0.8rem; color: #64748b; margin: 0 0 0.85rem 0; line-height: 1.45;">
-                        Esta es la contraseña provista al participante cuando fue aprobado. En la cuenta de usuario se encuentra cifrada con <strong>hash seguro (PBKDF2/SHA256)</strong>. Se conserva aquí legible únicamente para el equipo administrador por si el participante olvida su clave.
-                    </p>
-
-                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; max-width: 480px;">
-                        <div style="position: relative; flex: 1; min-width: 200px;">
-                            <input 
-                                type="password" 
-                                id="id_clave_asignada" 
-                                name="clave_asignada" 
-                                value="{{ ciclista.clave_asignada|default:'' }}" 
-                                class="form-control-input" 
-                                style="font-family: monospace; font-size: 1rem; font-weight: 700; background: #ffffff; padding-right: 2.5rem; letter-spacing: 0.05em;" 
-                                {% if modo == 'ver' %}readonly{% endif %}
-                                placeholder="{% if ciclista.estado == 'Pendiente' %}Se generará al aprobar la solicitud{% else %}Sin clave registrada{% endif %}"
-                            >
-                            <button 
-                                type="button" 
-                                onclick="toggleVerClaveAdmin()" 
-                                style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; padding: 6px; font-size: 1rem;" 
-                                title="Mostrar / Ocultar clave"
-                            >
-                                <i id="iconoOjoClave" class="fa-solid fa-eye"></i>
-                            </button>
-                        </div>
-
-                        {% if ciclista.clave_asignada %}
-                        <button 
-                            type="button" 
-                            onclick="copiarClaveAdmin()" 
-                            class="btn-secondary-cancel" 
-                            id="btnCopiarClave"
-                            style="padding: 0.6rem 0.95rem; font-size: 0.82rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem;" 
-                            title="Copiar contraseña al portapapeles"
-                        >
-                            <i class="fa-regular fa-copy"></i>
-                            <span id="txtBtnCopiar">Copiar</span>
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endif %}
             </div>
 
             <!-- Footer de Acciones del Formulario -->
@@ -577,48 +534,6 @@ function generarClaveModal() {
         rand += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     document.getElementById('modalPasswordInput').value = `Muni-${rand}!`;
-}
-
-function toggleVerClaveAdmin() {
-    const input = document.getElementById('id_clave_asignada');
-    const icono = document.getElementById('iconoOjoClave');
-    if (!input) return;
-    if (input.type === 'password') {
-        input.type = 'text';
-        if (icono) {
-            icono.classList.remove('fa-eye');
-            icono.classList.add('fa-eye-slash');
-        }
-    } else {
-        input.type = 'password';
-        if (icono) {
-            icono.classList.remove('fa-eye-slash');
-            icono.classList.add('fa-eye');
-        }
-    }
-}
-
-function copiarClaveAdmin() {
-    const input = document.getElementById('id_clave_asignada');
-    const txtBtn = document.getElementById('txtBtnCopiar');
-    if (!input || !input.value) return;
-
-    navigator.clipboard.writeText(input.value).then(() => {
-        if (txtBtn) {
-            const original = txtBtn.textContent;
-            txtBtn.textContent = '¡Copiada!';
-            setTimeout(() => {
-                txtBtn.textContent = original;
-            }, 2000);
-        }
-    }).catch(() => {
-        input.select();
-        document.execCommand('copy');
-        if (txtBtn) {
-            txtBtn.textContent = '¡Copiada!';
-            setTimeout(() => { txtBtn.textContent = 'Copiar'; }, 2000);
-        }
-    });
 }
 
 function cerrarModalValidar() {

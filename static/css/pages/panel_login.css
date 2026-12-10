@@ -136,8 +136,8 @@ html, body {
 }
 
 .card-icon-badge {
-    width: 62px;
-    height: 62px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background-color: #dcfce7;
     color: #15803d;
@@ -146,6 +146,14 @@ html, body {
     justify-content: center;
     font-size: 1.65rem;
     margin-bottom: 0.85rem;
+    overflow: hidden;
+}
+
+.card-icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .card-title {

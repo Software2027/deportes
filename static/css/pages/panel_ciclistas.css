@@ -447,6 +447,12 @@
     border: 1px solid #fecaca;
 }
 
+.badge-inactivo {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
 /* Acciones en Tabla */
 .actions-cell-wrap {
     display: flex;
@@ -517,6 +523,18 @@
     color: #ffffff;
     background-color: #dc2626;
     border-color: #dc2626;
+}
+
+.btn-action-mini.btn-deactivate {
+    color: #b45309;
+    background-color: #fffbeb;
+    border-color: #fde68a;
+}
+
+.btn-action-mini.btn-deactivate:hover {
+    color: #ffffff;
+    background-color: #d97706;
+    border-color: #d97706;
 }
 
 /* Footer de la Tabla (Paginación) */

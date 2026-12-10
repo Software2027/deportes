@@ -162,13 +162,40 @@
 }
 
 @media (max-width: 868px) {
+  .site-header {
+    padding: 0.55rem 0;
+  }
+
+  .brand {
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .brand-logo-img {
+    height: 40px;
+    width: 40px;
+  }
+
+  .brand-title {
+    font-size: clamp(1.02rem, 4.3vw, 1.22rem);
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+
+  .brand-title::after {
+    height: 2.5px;
+  }
+
   .mobile-toggle {
     display: block;
+    margin-left: 0.5rem;
+    padding: 0.35rem;
+    flex-shrink: 0;
   }
 
   .nav-menu {
     position: fixed;
-    top: 68px;
+    top: 58px;
     left: 0;
     right: 0;
     background: #ffffff;

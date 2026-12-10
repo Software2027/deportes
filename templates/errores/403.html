@@ -38,11 +38,21 @@
         </div>
 
         <!-- Título Principal -->
-        <h1 class="error-main-title">No tenés permisos para esta sección</h1>
+        <h1 class="error-main-title">
+            {% if csrf_error %}
+                Tu sesión de formulario expiró
+            {% else %}
+                No tenés permisos para esta sección
+            {% endif %}
+        </h1>
 
         <!-- Mensaje Explicativo -->
         <p class="error-main-desc">
-            El recurso al que intentás acceder requiere credenciales administrativas específicas o tu sesión actual no cuenta con las autorizaciones necesarias.
+            {% if csrf_error %}
+                El token de seguridad del formulario venció o cambió tu sesión en otra pestaña. Recarga la página e inténtalo nuevamente.
+            {% else %}
+                El recurso al que intentás acceder requiere credenciales administrativas específicas o tu sesión actual no cuenta con las autorizaciones necesarias.
+            {% endif %}
         </p>
 
         <!-- Caja de Accesos Recomendados -->

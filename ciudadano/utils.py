@@ -127,3 +127,59 @@ def normalizar_nombre_archivo(filename: str) -> str:
         nombre_limpio = 'comercio'
     ext_limpia = ext.lower()
     return f"{nombre_limpio}{ext_limpia}"
+
+
+def normalizar_dni(dni: str) -> str:
+    """Normaliza un DNI eliminando puntos, espacios y guiones."""
+    return re.sub(r'[^0-9A-Za-z]', '', (dni or '').strip()).upper()
+
+
+def normalizar_telefono(telefono: str) -> str:
+    """Extrae únicamente los dígitos de un número telefónico para comparación."""
+    return re.sub(r'\D', '', telefono or '')
+
+
+def telefonos_equivalentes(tel1: str, tel2: str) -> bool:
+    """Compara dos teléfonos normalizados considerando prefijos o código de área."""
+    d1 = normalizar_telefono(tel1)
+    d2 = normalizar_telefono(tel2)
+    if not d1 or not d2:
+        return False
+    if d1 == d2:
+        return True
+    if len(d1) >= 7 and len(d2) >= 7:
+        return d1.endswith(d2) or d2.endswith(d1)
+    return False
+
+
+def buscar_ciclista_por_dni(dni: str, exclude_pk: Optional[int] = None):
+    """Busca un participante por DNI normalizado (ignorando puntos, espacios y guiones)."""
+    from .models import Ciclista
+    dni_norm = normalizar_dni(dni)
+    if not dni_norm:
+        return None
+    qs = Ciclista.objects.all()
+    if exclude_pk is not None:
+        qs = qs.exclude(pk=exclude_pk)
+    exacto = qs.filter(dni__iexact=dni_norm).first()
+    if exacto:
+        return exacto
+    for cic in qs.only('id', 'dni'):
+        if normalizar_dni(cic.dni) == dni_norm:
+            return qs.filter(pk=cic.pk).first()
+    return None
+
+
+def existe_telefono_registrado(telefono: str, exclude_pk: Optional[int] = None) -> bool:
+    """Verifica si el teléfono ya pertenece a otro participante registrado."""
+    from .models import Ciclista
+    tel_norm = normalizar_telefono(telefono)
+    if not tel_norm:
+        return False
+    qs = Ciclista.objects.exclude(telefono__isnull=True).exclude(telefono='')
+    if exclude_pk is not None:
+        qs = qs.exclude(pk=exclude_pk)
+    for tel_existente in qs.values_list('telefono', flat=True):
+        if telefonos_equivalentes(tel_norm, tel_existente):
+            return True
+    return False

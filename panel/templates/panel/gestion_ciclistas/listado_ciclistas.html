@@ -109,7 +109,8 @@
                 <!-- Selector de Estado -->
                 <select name="estado" class="select-status-filter" onchange="this.form.submit()">
                     <option value="" {% if not estado_filtro %}selected{% endif %}>Todos</option>
-                    <option value="Validado" {% if estado_filtro == 'Validado' %}selected{% endif %}>Validado</option>
+                    <option value="Validado" {% if estado_filtro == 'Validado' %}selected{% endif %}>Activo / Validado</option>
+                    <option value="Inactivo" {% if estado_filtro == 'Inactivo' %}selected{% endif %}>Inactivo</option>
                     <option value="Pendiente" {% if estado_filtro == 'Pendiente' %}selected{% endif %}>Pendiente</option>
                     <option value="Rechazado" {% if estado_filtro == 'Rechazado' %}selected{% endif %}>Rechazado</option>
                 </select>
@@ -168,7 +169,11 @@
                         <td>
                             {% if c.estado == 'Validado' %}
                                 <span class="badge-status badge-validado">
-                                    <i class="fa-solid fa-circle-check"></i> Validado
+                                    <i class="fa-solid fa-circle-check"></i> Activo
+                                </span>
+                            {% elif c.estado == 'Inactivo' %}
+                                <span class="badge-status badge-inactivo">
+                                    <i class="fa-solid fa-user-slash"></i> Inactivo
                                 </span>
                             {% elif c.estado == 'Pendiente' %}
                                 <span class="badge-status badge-pendiente">
@@ -195,6 +200,20 @@
                                     <button type="button" onclick="abrirModalValidar('{{ c.id }}', '{{ c.nombre|escapejs }}', '{{ c.dni|escapejs }}', '{{ c.email|escapejs }}')" class="btn-action-mini btn-validate" title="Reconsiderar y Dar de Alta" style="cursor: pointer; border: none;">
                                         <i class="fa-solid fa-check"></i>
                                     </button>
+                                {% elif c.estado == 'Validado' %}
+                                    <form method="POST" action="{% url 'panel_ciclista_cambiar_estado' c.id 'Inactivo' %}" style="display: inline;" onsubmit="return confirm('¿Desactivar a {{ c.nombre|escapejs }}? No podrá ingresar hasta que lo reactives.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-action-mini btn-deactivate" title="Desactivar Participante" style="cursor: pointer;">
+                                            <i class="fa-solid fa-user-slash"></i>
+                                        </button>
+                                    </form>
+                                {% elif c.estado == 'Inactivo' %}
+                                    <form method="POST" action="{% url 'panel_ciclista_cambiar_estado' c.id 'Validado' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-action-mini btn-validate" title="Reactivar Participante" style="cursor: pointer;">
+                                            <i class="fa-solid fa-user-check"></i>
+                                        </button>
+                                    </form>
                                 {% endif %}
                                 <a href="{% url 'panel_ciclista_ver' c.id %}" class="btn-action-mini btn-view" title="Ver Ficha Técnica">
                                     <i class="fa-regular fa-eye"></i>

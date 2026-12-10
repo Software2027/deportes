@@ -564,7 +564,14 @@ class Ciclista(models.Model):
     ESTADOS = [
         ('Pendiente', 'Pendiente'),
         ('Validado', 'Validado'),
+        ('Inactivo', 'Inactivo'),
         ('Rechazado', 'Rechazado'),
+    ]
+    GENEROS = [
+        ('Masculino', 'Masculino'),
+        ('Femenino', 'Femenino'),
+        ('Otro', 'Otro'),
+        ('Prefiero no decir', 'Prefiero no decir'),
     ]
 
     user = models.OneToOneField(
@@ -581,6 +588,13 @@ class Ciclista(models.Model):
     club_entidad = models.CharField(max_length=120, default="Independiente", verbose_name="Club / Entidad")
     nivel = models.CharField(max_length=20, choices=NIVELES, default='Aficionado', verbose_name="Nivel")
     estado = models.CharField(max_length=20, choices=ESTADOS, default='Pendiente', verbose_name="Estado de Validación")
+    genero = models.CharField(
+        max_length=30,
+        choices=GENEROS,
+        blank=True,
+        default='',
+        verbose_name="Género"
+    )
     telefono = models.CharField(max_length=40, blank=True, verbose_name="Teléfono")
     contacto_emergencia = models.CharField(max_length=150, blank=True, verbose_name="Contacto de Emergencia")
     foto = models.ImageField(
@@ -614,7 +628,7 @@ class Ciclista(models.Model):
 
     @property
     def codigo_id(self):
-        return f"CIC-{self.id:03d}"
+        return f"PART-{self.id:03d}"
 
     @property
     def nombre_completo(self):

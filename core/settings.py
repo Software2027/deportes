@@ -141,6 +141,7 @@ LOGOUT_REDIRECT_URL = 'index'
 SESSION_COOKIE_AGE = 3600
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+CSRF_FAILURE_VIEW = 'core.middleware.csrf_failure_view'
 
 
 # Configuración de Django REST Framework

@@ -28,7 +28,7 @@
             </h1>
 
             <p class="contacto-hero-desc">
-                Inscríbete para participar en los recorridos municipales de Malagueño (caminata, running, bicicleta, moto, auto y más). Al completar tu registro, tu solicitud quedará en estado <strong>PENDIENTE</strong> para la revisión y validación del equipo organizador.
+                Inscríbete para participar en los recorridos municipales de Malagueño (caminata, running, bicicleta, moto, auto y más). Al completar tu registro, tu cuenta quedará <strong>ACTIVA DE INMEDIATO</strong> para comenzar tus recorridos.
             </p>
         </div>
     </div>
@@ -157,12 +157,12 @@
                 <div class="contacto-form-card">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
                         <h2 class="form-header-title" style="margin: 0;">Ficha de Inscripción</h2>
-                        <span class="category-tag" style="background: #fef3c7; color: #b45309; border-color: #fde68a;">
-                            <i class="fa-regular fa-clock" style="margin-right: 4px;"></i> Estado inicial: Pendiente
+                        <span class="category-tag" style="background: #dcfce7; color: #15803d; border-color: #bbf7d0;">
+                            <i class="fa-solid fa-bolt" style="margin-right: 4px;"></i> Acceso Inmediato
                         </span>
                     </div>
                     <p class="form-header-desc">
-                        Ingresa tus datos personales y deportivos. Una vez enviado el formulario, tu solicitud aparecerá en estado <strong>Pendiente</strong> en el Panel de Participantes para la decisión del administrador.
+                        Ingresa tus datos personales y deportivos. Al enviar el formulario ingresarás automáticamente a tu panel para comenzar tus recorridos, y luego podrás volver a entrar solo con tu <strong>DNI</strong>.
                     </p>
 
                     <!-- Mensajes Flash de Django Institucionales -->
@@ -170,6 +170,9 @@
 
                     <form method="POST" action="" enctype="multipart/form-data">
                         {% csrf_token %}
+                        {% if next_url or request.GET.next %}
+                        <input type="hidden" name="next" value="{{ next_url|default:request.GET.next }}">
+                        {% endif %}
 
                         <!-- Fila 1: Nombre y DNI -->
                         <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem;">
@@ -233,8 +236,8 @@
                             </div>
                         </div>
 
-                        <!-- Fila 3: Fecha de Nacimiento y Nivel -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <!-- Fila 3: Fecha de Nacimiento y Género -->
+                        <div class="contacto-form-row-2">
                             <div class="contacto-form-group">
                                 <label for="inputFechaNacimiento" class="contacto-label">
                                     <i class="fa-regular fa-calendar-days"></i>
@@ -252,9 +255,26 @@
                             </div>
 
                             <div class="contacto-form-group">
+                                <label for="selectGenero" class="contacto-label">
+                                    <i class="fa-solid fa-venus-mars"></i>
+                                    <span>Género <span style="color: #dc2626;">*</span></span>
+                                </label>
+                                <select id="selectGenero" name="genero" required class="contacto-select">
+                                    <option value="" disabled {% if not datos.genero %}selected{% endif %}>Seleccionar...</option>
+                                    <option value="Masculino" {% if datos.genero == 'Masculino' %}selected{% endif %}>Masculino</option>
+                                    <option value="Femenino" {% if datos.genero == 'Femenino' %}selected{% endif %}>Femenino</option>
+                                    <option value="Otro" {% if datos.genero == 'Otro' %}selected{% endif %}>Otro</option>
+                                    <option value="Prefiero no decir" {% if datos.genero == 'Prefiero no decir' %}selected{% endif %}>Prefiero no decir</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Fila 4: Nivel y Club / Entidad -->
+                        <div class="contacto-form-row-2">
+                            <div class="contacto-form-group">
                                 <label for="selectNivel" class="contacto-label">
                                     <i class="fa-solid fa-gauge-high"></i>
-                                    <span>Nivel de Ciclismo</span>
+                                    <span>Nivel</span>
                                 </label>
                                 <select id="selectNivel" name="nivel" class="contacto-select">
                                     <option value="Aficionado" {% if datos.nivel == 'Aficionado' or not datos %}selected{% endif %}>Aficionado</option>
@@ -262,20 +282,19 @@
                                     <option value="Elite" {% if datos.nivel == 'Elite' %}selected{% endif %}>Elite (Competición)</option>
                                 </select>
                             </div>
-                        </div>
 
-                        <!-- Fila 4: Club / Entidad -->
-                        <div class="contacto-form-group">
-                            <label for="inputClub" class="contacto-label">
-                                <i class="fa-solid fa-users"></i>
-                                <span>Club / Entidad Deportiva</span>
-                            </label>
-                            <input type="text"
-                                   id="inputClub"
-                                   name="club_entidad"
-                                   value="{{ datos.club_entidad|default:'' }}"
-                                   placeholder="Ej: Independiente o Club Malagueño"
-                                   class="contacto-input">
+                            <div class="contacto-form-group">
+                                <label for="inputClub" class="contacto-label">
+                                    <i class="fa-solid fa-users"></i>
+                                    <span>Club / Entidad Deportiva</span>
+                                </label>
+                                <input type="text"
+                                       id="inputClub"
+                                       name="club_entidad"
+                                       value="{{ datos.club_entidad|default:'' }}"
+                                       placeholder="Ej: Independiente o Club Malagueño"
+                                       class="contacto-input">
+                            </div>
                         </div>
 
                         <!-- Fila: Foto Carnet / Imagen de Perfil -->
@@ -333,8 +352,8 @@
 
                         <!-- Botón Enviar Solicitud -->
                         <button type="submit" class="btn-enviar-contacto">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>Completar Inscripción (Quedará Pendiente)</span>
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Registrarme y Comenzar</span>
                         </button>
                     </form>
                 </div>
