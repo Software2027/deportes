@@ -80,17 +80,21 @@ def login_admin_view(request):
 
     if request.method == 'POST':
         email_or_user = request.POST.get('email', '').strip()
-        password = request.POST.get('password', '').strip()
+        password = request.POST.get('password', '')
 
         if not email_or_user or not password:
             messages.error(request, "Por favor complete su correo electrónico y contraseña.")
             return render(request, 'panel/login.html')
 
-        # 1. Intentar autenticación por email (case-insensitive) o por username
+        # 1. Intentar autenticación por email (case-insensitive, priorizando cuentas staff/superuser) o por username
         user_to_auth = None
-        user_by_email = User.objects.filter(email__iexact=email_or_user).first()
-        if user_by_email:
-            user_to_auth = authenticate(request, username=user_by_email.username, password=password)
+        usuarios_por_email = User.objects.filter(email__iexact=email_or_user).order_by('-is_superuser', '-is_staff', '-is_active')
+        for candidato in usuarios_por_email:
+            autenticado = authenticate(request, username=candidato.username, password=password)
+            if autenticado:
+                user_to_auth = autenticado
+                if autenticado.is_staff or autenticado.is_superuser:
+                    break
 
         if not user_to_auth:
             user_to_auth = authenticate(request, username=email_or_user, password=password)

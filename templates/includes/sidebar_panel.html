@@ -85,8 +85,12 @@
                 <i class="fa-solid fa-user"></i>
             </div>
             <div class="user-text-info">
-                <span class="user-name">Admin Malagueño</span>
-                <span class="user-email">admin@malagueno.gob.ar</span>
+                <span class="user-name" title="{{ request.user.get_full_name|default:request.user.username }}">
+                    {{ request.user.get_full_name|default:request.user.username|default:"Administrador" }}
+                </span>
+                <span class="user-email" title="{{ request.user.email|default:request.user.username }}">
+                    {{ request.user.email|default:request.user.username }}
+                </span>
             </div>
         </div>
         <a href="{% url 'panel_logout' %}" class="btn-logout-sidebar" title="Cerrar Sesión">
