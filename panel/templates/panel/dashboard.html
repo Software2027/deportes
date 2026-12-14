@@ -209,31 +209,31 @@
     </section>
 
     <!-- ----------------------------------------------------------------------- -->
-    <!-- 4. GRÁFICO PRINCIPAL: PARTICIPACIÓN SEMANAL (CALCULADO EN VIVO)          -->
+    <!-- 4. GRÁFICO PRINCIPAL: ANALÍTICA DE VISUALIZACIONES Y AUDIENCIA          -->
     <!-- ----------------------------------------------------------------------- -->
-    <section class="dashboard-chart-section">
+    <section class="dashboard-chart-section" id="analitica-portal">
         <div class="chart-main-card">
             <div class="chart-card-header">
                 <div class="chart-header-left">
                     <h2 class="chart-card-title">
-                        <i class="fa-solid fa-chart-area" style="color: #16a34a; margin-right: 0.35rem;"></i>
-                        Participación Semanal
+                        <i class="fa-solid fa-users-viewfinder" style="color: #16a34a; margin-right: 0.35rem;"></i>
+                        Analítica de Visualizaciones y Audiencia
                     </h2>
-                    <p class="chart-card-subtitle">Comparativa entre inscripciones y actividad de pedaleo de los últimos 7 días</p>
+                    <p class="chart-card-subtitle">Comparativa diaria entre vistas totales de secciones y usuarios reales únicos (últimos 7 días)</p>
                 </div>
                 <div class="chart-header-right">
                     <div class="chart-quick-stats">
-                        <div class="stat-chip chip-green" title="Total de recorridos en los últimos 7 días">
-                            <span class="stat-chip-val">{{ grafico.total_activos_semana }}</span>
-                            <span class="stat-chip-lbl">Actividades</span>
+                        <div class="stat-chip chip-green" title="Total de vistas en el período">
+                            <span class="stat-chip-val">{{ analitica.vistas_totales }}</span>
+                            <span class="stat-chip-lbl">Vistas</span>
                         </div>
-                        <div class="stat-chip chip-yellow" title="Nuevos participantes en los últimos 7 días">
-                            <span class="stat-chip-val">{{ grafico.total_inscritos_semana }}</span>
-                            <span class="stat-chip-lbl">Inscritos</span>
+                        <div class="stat-chip chip-yellow" title="Usuarios reales únicos en el período">
+                            <span class="stat-chip-val">{{ analitica.visitantes_unicos }}</span>
+                            <span class="stat-chip-lbl">Usuarios Reales</span>
                         </div>
-                        <div class="stat-chip chip-purple" title="Pico de actividad semanal">
-                            <span class="stat-chip-val">{{ grafico.pico_dia }}</span>
-                            <span class="stat-chip-lbl">Mayor actividad</span>
+                        <div class="stat-chip chip-purple" title="Noticias compartidas en el período">
+                            <span class="stat-chip-val">{{ analitica.noticias_compartidas }}</span>
+                            <span class="stat-chip-lbl">Compartidas</span>
                         </div>
                         <span class="badge-live-stream">
                             <span class="live-dot-pulse"></span>
@@ -247,45 +247,37 @@
             <div class="chart-svg-container">
                 <svg viewBox="0 0 900 280" class="weekly-area-chart" preserveAspectRatio="none">
                     <defs>
-                        <!-- Gradiente Área Inscritos (Verde Institucional) -->
-                        <linearGradient id="gradInscritos" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="gradVistasPortal" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#15803d" stop-opacity="0.32" />
                             <stop offset="100%" stop-color="#15803d" stop-opacity="0.02" />
                         </linearGradient>
-
-                        <!-- Gradiente Área Activos (Amarillo / Dorado Suave) -->
-                        <linearGradient id="gradActivos" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="gradUnicosPortal" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#eab308" stop-opacity="0.30" />
                             <stop offset="100%" stop-color="#eab308" stop-opacity="0.02" />
                         </linearGradient>
                     </defs>
 
-                    <!-- Líneas Guía Horizontales y Eje Y Dinámico -->
                     <g class="chart-grid-lines">
-                        {% for nivel in grafico.eje_y %}
+                        {% for nivel in analitica.eje_y %}
                         <line x1="50" y1="{{ nivel.y }}" x2="880" y2="{{ nivel.y }}" stroke="{% if forloop.last %}#e2e8f0{% else %}#f1f5f9{% endif %}" {% if not forloop.last %}stroke-dasharray="4 4"{% endif %} />
                         <text x="35" y="{{ nivel.y|add:4 }}" class="axis-y-label">{{ nivel.valor }}</text>
                         {% endfor %}
                     </g>
 
-                    <!-- Áreas Sombreadas y Curvas Dinámicas Bézier -->
-                    {% if grafico.area_inscritos %}
-                    <!-- 1. Curva Inscritos (Área y Trazo Verde) -->
-                    <path d="{{ grafico.area_inscritos }}" fill="url(#gradInscritos)" />
-                    <path d="{{ grafico.line_inscritos }}" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" />
+                    {% if analitica.area_vistas %}
+                    <path d="{{ analitica.area_vistas }}" fill="url(#gradVistasPortal)" />
+                    <path d="{{ analitica.line_vistas }}" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" />
                     {% endif %}
 
-                    {% if grafico.area_activos %}
-                    <!-- 2. Curva Activos (Área y Trazo Amarillo/Dorado) -->
-                    <path d="{{ grafico.area_activos }}" fill="url(#gradActivos)" />
-                    <path d="{{ grafico.line_activos }}" fill="none" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round" />
+                    {% if analitica.area_unicos %}
+                    <path d="{{ analitica.area_unicos }}" fill="url(#gradUnicosPortal)" />
+                    <path d="{{ analitica.line_unicos }}" fill="none" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round" />
                     {% endif %}
 
-                    <!-- Puntos clave interactivos para cada día de la semana (Inscritos) -->
-                    {% for pto in grafico.pts_inscritos %}
+                    {% for pto in analitica.pts_vistas %}
                     <g class="chart-point-group">
                         <circle cx="{{ pto.x }}" cy="{{ pto.y }}" r="4.5" fill="#15803d" stroke="#ffffff" stroke-width="2" class="chart-dot dot-svg-inscrito">
-                            <title>{{ pto.label }} ({{ pto.fecha_str }}): {{ pto.val }} nuevo(s) inscrito(s)</title>
+                            <title>{{ pto.label }} ({{ pto.fecha_str }}): {{ pto.val }} vista(s) totales</title>
                         </circle>
                         {% if pto.val > 0 %}
                         <text x="{{ pto.x }}" y="{{ pto.y|add:-9 }}" text-anchor="middle" class="chart-val-text text-val-inscrito">{{ pto.val }}</text>
@@ -293,11 +285,10 @@
                     </g>
                     {% endfor %}
 
-                    <!-- Puntos clave interactivos para cada día de la semana (Activos) -->
-                    {% for pto in grafico.pts_activos %}
+                    {% for pto in analitica.pts_unicos %}
                     <g class="chart-point-group">
                         <circle cx="{{ pto.x }}" cy="{{ pto.y }}" r="4" fill="#ca8a04" stroke="#ffffff" stroke-width="2" class="chart-dot dot-svg-activo">
-                            <title>{{ pto.label }} ({{ pto.fecha_str }}): {{ pto.val }} actividad(es) de pedaleo</title>
+                            <title>{{ pto.label }} ({{ pto.fecha_str }}): {{ pto.val }} usuario(s) real(es) único(s)</title>
                         </circle>
                         {% if pto.val > 0 %}
                         <text x="{{ pto.x }}" y="{% if pto.val == pto.val_opuesto %}{{ pto.y|add:16 }}{% else %}{{ pto.y|add:-9 }}{% endif %}" text-anchor="middle" class="chart-val-text text-val-activo">{{ pto.val }}</text>
@@ -306,27 +297,31 @@
                     {% endfor %}
                 </svg>
 
-                <!-- Etiquetas del Eje X (Días Reales de la Semana) -->
                 <div class="axis-x-row">
-                    {% for dia in grafico.dias %}
+                    {% for dia in analitica.dias %}
                     <span class="day-label">{{ dia }}</span>
                     {% endfor %}
                 </div>
             </div>
 
-            <!-- Leyenda Inferior del Gráfico -->
             <div class="chart-legend-bottom">
                 <div class="legend-point-item">
                     <span class="legend-dot dot-inscritos"></span>
-                    <span class="legend-text">Nuevos Inscritos ({{ grafico.total_inscritos_semana }})</span>
+                    <span class="legend-text">Vistas Totales ({{ analitica.vistas_totales }})</span>
                 </div>
                 <div class="legend-point-item">
                     <span class="legend-dot dot-activos"></span>
-                    <span class="legend-text">Actividades / Recorridos ({{ grafico.total_activos_semana }})</span>
+                    <span class="legend-text">Usuarios Reales Únicos ({{ analitica.visitantes_unicos }})</span>
                 </div>
                 <div class="legend-point-item" style="color: #64748b;">
-                    <i class="fa-solid fa-gauge" style="font-size: 0.85rem; color: #16a34a;"></i>
-                    <span class="legend-text">Promedio Diario: <strong>{{ grafico.promedio_diario }}</strong> pedaleos</span>
+                    <i class="fa-solid fa-fire" style="font-size: 0.85rem; color: #16a34a;"></i>
+                    <span class="legend-text">Pico de tráfico: <strong>{{ analitica.pico_dia }}</strong></span>
+                </div>
+                <div class="analytics-period-tabs" style="margin-left: auto;" role="group" aria-label="Filtro de período de analítica">
+                    <a href="?periodo=hoy#analitica-portal" class="analytics-period-btn {% if analitica.periodo == 'hoy' %}active{% endif %}">Hoy</a>
+                    <a href="?periodo=7d#analitica-portal" class="analytics-period-btn {% if analitica.periodo == '7d' %}active{% endif %}">7 días</a>
+                    <a href="?periodo=30d#analitica-portal" class="analytics-period-btn {% if analitica.periodo == '30d' %}active{% endif %}">30 días</a>
+                    <a href="?periodo=historico#analitica-portal" class="analytics-period-btn {% if analitica.periodo == 'historico' %}active{% endif %}">Histórico</a>
                 </div>
             </div>
         </div>
@@ -418,6 +413,85 @@
                         </div>
                         <span style="min-width: 82px; text-align: right; font-size: 0.82rem; font-weight: 700; color: #334155;">
                             {{ gen.cantidad }} ({{ gen.porcentaje }}%)
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------- -->
+    <!-- 5.2. DESGLOSE DE VISTAS POR SECCIÓN E INTERACCIONES DEL PORTAL          -->
+    <!-- ----------------------------------------------------------------------- -->
+    <section class="dashboard-middle-grid" style="margin-top: 1.5rem;">
+        <!-- Card Izquierda: Vistas por Sección (Barras Horizontales) -->
+        <div class="middle-card">
+            <div class="middle-card-header">
+                <h2 class="middle-card-title">
+                    <i class="fa-solid fa-layer-group" style="color: #16a34a; margin-right: 0.35rem;"></i>
+                    Vistas por Sección
+                </h2>
+                <p class="middle-card-subtitle" style="margin: 0;">Tráfico total y usuarios únicos por cada página del portal</p>
+            </div>
+            <div class="middle-card-body">
+                <div class="horizontal-bars-container">
+                    {% for sec in analitica.vistas_por_seccion %}
+                    <div class="bar-chart-row" style="gap: 0.75rem;">
+                        <span class="bar-category-label analytics-sec-label" title="{{ sec.nombre }}">{{ sec.nombre }}</span>
+                        <div class="bar-track-wrap" title="{{ sec.vistas }} vista(s) totales · {{ sec.unicos }} usuario(s) único(s)">
+                            <div class="bar-fill-green" style="width: {{ sec.porcentaje }}%;"></div>
+                        </div>
+                        <span class="analytics-sec-count">
+                            {{ sec.vistas }} <small>({{ sec.unicos }} ún.)</small>
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; padding: 2rem 1rem; color: #94a3b8;">
+                        <i class="fa-regular fa-chart-bar" style="font-size: 1.6rem; margin-bottom: 0.4rem; display: block;"></i>
+                        <span style="font-size: 0.85rem;">Todavía no se registran visitas en este período.</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Derecha: Eventos, Inicios de Recorridos y Top Noticias -->
+        <div class="middle-card">
+            <div class="middle-card-header">
+                <h2 class="middle-card-title">
+                    <i class="fa-solid fa-bolt" style="color: #d97706; margin-right: 0.35rem;"></i>
+                    Interacciones y Noticias Destacadas
+                </h2>
+                <p class="middle-card-subtitle" style="margin: 0;">Inicios de recorrido, compartidos y accesos institucionales</p>
+            </div>
+            <div class="middle-card-body">
+                <div class="analytics-events-grid">
+                    <div class="analytics-event-card">
+                        <span class="analytics-event-val">{{ analitica.inicios_recorrido_reales }}</span>
+                        <span class="analytics-event-lbl"><i class="fa-solid fa-person-biking" style="color: #16a34a;"></i> Inicios de Recorridos</span>
+                    </div>
+                    <div class="analytics-event-card">
+                        <span class="analytics-event-val">{{ analitica.noticias_compartidas }}</span>
+                        <span class="analytics-event-lbl"><i class="fa-solid fa-share-nodes" style="color: #7c3aed;"></i> Noticias Compartidas</span>
+                    </div>
+                    <div class="analytics-event-card">
+                        <span class="analytics-event-val">{{ analitica.clics_web_municipal }}</span>
+                        <span class="analytics-event-lbl"><i class="fa-solid fa-arrow-up-right-from-square" style="color: #0284c7;"></i> Clics Web Muni</span>
+                    </div>
+                    <div class="analytics-event-card">
+                        <span class="analytics-event-val">{{ analitica.inicios_recorrido_clics }}</span>
+                        <span class="analytics-event-lbl"><i class="fa-solid fa-location-crosshairs" style="color: #d97706;"></i> Clics en Botón GPS</span>
+                    </div>
+                </div>
+
+                <div class="analytics-top-list" style="margin-top: 1rem;">
+                    {% for noti in analitica.top_noticias %}
+                    <div class="analytics-top-row">
+                        <span class="analytics-top-name" title="{{ noti.titulo }}">{{ noti.titulo|truncatechars:44 }}</span>
+                        <span class="analytics-top-badges">
+                            <span title="Vistas"><i class="fa-regular fa-eye"></i> {{ noti.vistas }}</span>
+                            <span title="Compartida"><i class="fa-solid fa-share-nodes"></i> {{ noti.compartidas }}</span>
                         </span>
                     </div>
                     {% endfor %}

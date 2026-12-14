@@ -41,4 +41,5 @@ urlpatterns = [
     path('api/gps/batch/', api_views.BatchGPSAPIView.as_view(), name='api_gps_batch'),
     path('api/panel/monitoreo-vivo/', api_views.MonitoreoVivoAPIView.as_view(), name='api_monitoreo_vivo'),
     path('api/noticias/', api_views.NoticiaListAPIView.as_view(), name='api_noticias_list'),
+    path('api/analitica/evento/', views.registrar_evento_analitica_view, name='api_analitica_evento'),
 ]

@@ -7,10 +7,13 @@ import json
 import re
 from functools import wraps
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import JsonResponse
 from django.contrib import messages
 from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -1173,3 +1176,28 @@ def error_test_preview_view(request, code):
         return render(request, plantilla, status=status_int)
     except Exception:
         return render(request, 'errores/404.html', status=404)
+
+
+@csrf_exempt
+@require_POST
+def registrar_evento_analitica_view(request):
+    """
+    Endpoint liviano para registrar interacciones desde el frontend
+    (noticias compartidas, clics de inicio de recorrido y accesos a la web municipal).
+    """
+    from ciudadano.analytics import registrar_evento_analitica, es_bot_o_peticion_excluida
+
+    if es_bot_o_peticion_excluida(request):
+        return JsonResponse({'ok': False, 'ignored': True}, status=200)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except Exception:
+        payload = request.POST
+
+    tipo = (payload.get('tipo') or '').strip()
+    referencia_id = payload.get('referencia_id', 0)
+    registrado = registrar_evento_analitica(tipo, referencia_id)
+    if not registrado:
+        return JsonResponse({'ok': False, 'error': 'Tipo de evento inválido'}, status=400)
+    return JsonResponse({'ok': True}, status=200)

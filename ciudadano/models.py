@@ -676,3 +676,87 @@ class Ciclista(models.Model):
                 pass
         super().delete(*args, **kwargs)
 
+
+# ==============================================================================
+# 6. ANALÍTICA DE VISUALIZACIONES Y AUDIENCIA DEL PORTAL
+# ==============================================================================
+
+class ResumenVisitaSeccion(models.Model):
+    """
+    Conteo diario agregado de vistas totales y visitantes únicos por sección del portal.
+    Evita el crecimiento desmedido de filas en producción (cPanel).
+    """
+    SECCIONES = [
+        ('inicio', 'Inicio (Portada)'),
+        ('recorridos', 'Catálogo de Recorridos'),
+        ('noticias', 'Noticias y Novedades'),
+        ('noticia_detalle', 'Detalle de Noticia'),
+        ('comercios', 'Comercios Adheridos'),
+        ('comercio_detalle', 'Detalle de Comercio'),
+        ('contacto', 'Inscripción y Contacto'),
+        ('login', 'Acceso Participantes'),
+        ('mi_progreso', 'Mi Progreso'),
+        ('mapa_carrera', 'Mapa GPS en Vivo'),
+    ]
+
+    fecha = models.DateField(db_index=True, verbose_name="Fecha")
+    seccion = models.CharField(max_length=40, choices=SECCIONES, verbose_name="Sección")
+    vistas_totales = models.PositiveIntegerField(default=0, verbose_name="Vistas Totales")
+    visitantes_unicos = models.PositiveIntegerField(default=0, verbose_name="Visitantes Únicos")
+
+    class Meta:
+        verbose_name = "Resumen Diario de Visitas"
+        verbose_name_plural = "Resúmenes Diarios de Visitas"
+        unique_together = ('fecha', 'seccion')
+        ordering = ['-fecha', 'seccion']
+
+    def __str__(self):
+        return f"{self.fecha} | {self.get_seccion_display()}: {self.vistas_totales} vistas ({self.visitantes_unicos} únicos)"
+
+
+class VisitanteDiario(models.Model):
+    """
+    Registro anonimizado por día para identificar usuarios reales únicos sin almacenar IPs en claro.
+    """
+    fecha = models.DateField(db_index=True, verbose_name="Fecha")
+    visitor_hash = models.CharField(max_length=64, verbose_name="Hash Anónimo de Visitante")
+    secciones_vistas = models.JSONField(default=list, blank=True, verbose_name="Secciones Visitadas Hoy")
+    es_autenticado = models.BooleanField(default=False, verbose_name="Usuario Autenticado")
+
+    class Meta:
+        verbose_name = "Visitante Único Diario"
+        verbose_name_plural = "Visitantes Únicos Diarios"
+        unique_together = ('fecha', 'visitor_hash')
+        ordering = ['-fecha']
+
+    def __str__(self):
+        return f"{self.fecha} | {self.visitor_hash[:10]}... ({len(self.secciones_vistas or [])} secciones)"
+
+
+class EventoAnaliticaDiario(models.Model):
+    """
+    Conteo diario agregado de interacciones específicas (noticias compartidas, inicios de recorrido, clics).
+    Se utiliza referencia_id=0 cuando el evento no corresponde a un objeto puntual,
+    garantizando unicidad consistente tanto en SQLite como en MySQL.
+    """
+    TIPOS_EVENTO = [
+        ('noticia_compartida', 'Noticia Compartida'),
+        ('inicio_recorrido_clic', 'Clic en Iniciar Recorrido / GPS'),
+        ('clic_web_municipal', 'Clic hacia Web Municipal'),
+    ]
+
+    fecha = models.DateField(db_index=True, verbose_name="Fecha")
+    tipo_evento = models.CharField(max_length=40, choices=TIPOS_EVENTO, verbose_name="Tipo de Evento")
+    referencia_id = models.PositiveIntegerField(default=0, verbose_name="ID de Referencia")
+    cantidad = models.PositiveIntegerField(default=0, verbose_name="Cantidad")
+
+    class Meta:
+        verbose_name = "Evento Diario de Analítica"
+        verbose_name_plural = "Eventos Diarios de Analítica"
+        unique_together = ('fecha', 'tipo_evento', 'referencia_id')
+        ordering = ['-fecha', 'tipo_evento']
+
+    def __str__(self):
+        return f"{self.fecha} | {self.get_tipo_evento_display()} (ref={self.referencia_id}): {self.cantidad}"
+
+

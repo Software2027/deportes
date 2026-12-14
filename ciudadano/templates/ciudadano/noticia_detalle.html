@@ -9,97 +9,139 @@
 
 {% block content %}
 <!-- --------------------------------------------------------------------------- -->
-<!-- 1. HERO INSTITUCIONAL OSCURO: TÍTULO Y DESCRIPCIÓN CON FONDO FOTOGRÁFICO    -->
+<!-- 1. HERO ACOTADO: BARRA SUPERIOR DE NAVEGACIÓN Y COMPARTIR                  -->
 <!-- --------------------------------------------------------------------------- -->
-<section class="article-hero-section" {% if noticia.imagen %}style="background-image: url('{{ noticia.imagen.url }}');"{% endif %}>
-    <div class="article-hero-overlay"></div>
+<section class="article-hero-compact" {% if noticia.imagen %}style="background-image: url('{{ noticia.imagen.url }}');"{% endif %}>
+    <div class="article-hero-compact-overlay"></div>
     <div class="container" style="position: relative; z-index: 2;">
+        <div class="article-hero-topbar">
+            <a href="{% url 'noticias_listado' %}" class="btn-volver-hero-compact">
+                <i class="fa-solid fa-chevron-left"></i>
+                <span>VOLVER A NOTICIAS</span>
+            </a>
 
-        <!-- Botón Volver a Noticias -->
-        <div class="article-hero-nav">
-            <a href="{% url 'noticias_listado' %}" class="btn-volver-hero">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Volver a Noticias</span>
+            <a href="https://api.whatsapp.com/send?text={{ noticia.titulo|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn-share-hero-circle" title="Compartir noticia en WhatsApp" aria-label="Compartir noticia">
+                <i class="fa-solid fa-share-nodes"></i>
             </a>
         </div>
-
-        <!-- Encabezado: Metadatos, Título y Descripción -->
-        <div class="article-hero-content">
-            <!-- Metadatos de la Noticia (Sin contador de vistas) -->
-            <div class="article-hero-meta">
-                <span class="category-tag-hero">
-                    <i class="fa-solid fa-tag"></i> {{ noticia.categoria|default:"Oficial" }}
-                </span>
-                <span class="meta-item-hero">
-                    <i class="fa-regular fa-calendar"></i> {{ noticia.fecha_publicacion|date:"d \d\e F, Y" }}
-                </span>
-                <span class="meta-item-hero">
-                    <i class="fa-regular fa-user"></i> {{ noticia.autor_display }}
-                </span>
-            </div>
-
-            <!-- Título Principal de la Noticia -->
-            <h1 class="article-hero-title">{{ noticia.titulo }}</h1>
-
-            <!-- Descripción / Resumen de la Noticia -->
-            <div class="article-hero-desc">
-                <p>{{ noticia.contenido }}</p>
-            </div>
-        </div>
-
     </div>
 </section>
 
 <!-- --------------------------------------------------------------------------- -->
-<!-- 2. SECCIÓN DE CONTENIDO: FONDO BLANCO LIMPIO                                -->
+<!-- 2. CONTENIDO EDITORIAL EN 2 COLUMNAS (FONDO BLANCO LIMPIO)                  -->
 <!-- --------------------------------------------------------------------------- -->
 <section class="article-detail-wrap">
     <div class="container">
+        <div class="article-editorial-grid">
 
-        <!-- Imagen Destacada si existe -->
-        {% if noticia.imagen %}
-        <div class="article-featured-hero">
-            <img src="{{ noticia.imagen.url }}" alt="{{ noticia.titulo }}">
-        </div>
-        {% endif %}
+            <!-- COLUMNA IZQUIERDA: CATEGORÍA, TÍTULO, BAJADA, METADATOS, FOTO Y CUERPO -->
+            <div class="article-main-column">
+                <div class="article-header-block">
+                    <span class="category-tag-hero">
+                        <i class="fa-solid fa-tag"></i> {{ noticia.categoria|default:"Oficial" }}
+                    </span>
 
-        <div class="article-body-clean">
-            <!-- Tarjeta Informativa Municipal -->
-            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2e7d32; border-radius: 14px; padding: 1.25rem 1.6rem; margin-bottom: 2.5rem; display: flex; align-items: flex-start; gap: 1.15rem;">
-                <div style="width: 44px; height: 44px; border-radius: 50%; background: #e8f5e9; color: #2e7d32; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                    <i class="fa-solid fa-bullhorn"></i>
-                </div>
-                <div>
-                    <h4 style="font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 700; color: #114224; margin: 0 0 0.35rem 0;">
-                        Comunicado Oficial | Municipalidad de Malagueño
-                    </h4>
-                    <p style="font-size: 0.92rem; color: #64748b; margin: 0; line-height: 1.55;">
-                        Publicación de interés público emitida por el área de Deportes y Movilidad Urbana. Los circuitos y novedades se actualizan periódicamente en este portal.
+                    <h1 class="article-editorial-title">{{ noticia.titulo }}</h1>
+
+                    <p class="article-editorial-lead">
+                        {{ noticia.contenido|truncatewords:42 }}
                     </p>
+
+                    <div class="article-editorial-meta">
+                        <span class="meta-item-clean">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>{{ noticia.fecha_publicacion|date:"d \d\e F, Y"|upper }}</span>
+                        </span>
+                        <span class="meta-item-clean">
+                            <i class="fa-regular fa-user"></i>
+                            <span>{{ noticia.autor_display }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                {% if noticia.imagen %}
+                <div class="article-featured-hero">
+                    <img src="{{ noticia.imagen.url }}" alt="{{ noticia.titulo }}">
+                </div>
+                {% endif %}
+
+                <div class="article-body-clean">
+                    <div class="article-full-text">
+                        {{ noticia.contenido|linebreaks }}
+                    </div>
+
+                    <!-- Tarjeta Informativa Municipal -->
+                    <div class="article-official-note">
+                        <div class="article-official-note-icon">
+                            <i class="fa-solid fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h4>Comunicado Oficial | Municipalidad de Malagueño</h4>
+                            <p>
+                                Publicación de interés público emitida por el área de Deportes y Movilidad Urbana. Los recorridos y novedades se actualizan periódicamente en este portal.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Barra inferior con compartir y navegación -->
+                    <div class="article-bottom-actions">
+                        <a href="{% url 'noticias_listado' %}" class="btn-volver-noticias">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>Ver más noticias</span>
+                        </a>
+
+                        <div class="article-share-row">
+                            <span>Compartir comunicado:</span>
+                            <a href="https://api.whatsapp.com/send?text={{ noticia.titulo|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn-share-wpp" title="Compartir en WhatsApp">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Si la noticia contiene más de 40 palabras se muestra el cuerpo detallado completo -->
-            {% if noticia.contenido|wordcount > 40 %}
-            <div class="article-full-text">
-                {{ noticia.contenido|linebreaks }}
-            </div>
-            {% endif %}
-
-            <!-- Barra inferior con compartir y navegación -->
-            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 1.75rem; margin-top: 2rem; flex-wrap: wrap; gap: 1rem;">
-                <a href="{% url 'noticias_listado' %}" class="btn-volver-noticias">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span>Ver más noticias</span>
-                </a>
-
-                <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; color: #64748b;">
-                    <span>Compartir comunicado:</span>
-                    <a href="https://api.whatsapp.com/send?text={{ noticia.titulo|urlencode }}" target="_blank" rel="noopener noreferrer" style="width: 34px; height: 34px; border-radius: 50%; background: #25d366; color: white; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.95rem; transition: transform 0.15s ease;" title="Compartir en WhatsApp">
-                        <i class="fa-brands fa-whatsapp"></i>
+            <!-- COLUMNA DERECHA: SIDEBAR CON CARDS DE ACCESO E INFORMACIÓN ÚTIL -->
+            <aside class="article-sidebar-column">
+                <!-- Card 1: Publicidad a la Web Principal de la Municipalidad -->
+                <div class="sidebar-portal-card">
+                    <h3 class="sidebar-portal-title">Municipalidad de Malagueño</h3>
+                    <p class="sidebar-portal-desc">
+                        Conocé todas las novedades, servicios, trámites, programas y acciones de gestión en el portal web oficial del municipio.
+                    </p>
+                    <a href="https://www.malagueno.gob.ar/" target="_blank" rel="noopener noreferrer" class="btn-sidebar-portal">
+                        VISITAR SITIO OFICIAL <i class="fa-solid fa-arrow-up-right-from-square" style="margin-left: 4px;"></i>
                     </a>
                 </div>
-            </div>
+
+                <!-- Card 2: Información Útil -->
+                <div class="sidebar-links-card">
+                    <h4 class="sidebar-links-heading">INFORMACIÓN ÚTIL</h4>
+                    <ul class="sidebar-useful-list">
+                        <li><a href="{% url 'circuitos_listado' %}">Catálogo de Recorridos</a></li>
+                        <li><a href="{% url 'comercios_listado' %}">Comercios Adheridos</a></li>
+                        <li><a href="{% url 'contacto' %}">Inscripción y Asistencia</a></li>
+                        <li><a href="{% url 'noticias_listado' %}">Archivo de Noticias</a></li>
+                    </ul>
+                </div>
+
+                {% if otras_noticias %}
+                <!-- Card 3: Últimas Novedades -->
+                <div class="sidebar-links-card">
+                    <h4 class="sidebar-links-heading">ÚLTIMAS NOVEDADES</h4>
+                    <ul class="sidebar-recent-news-list">
+                        {% for otra in otras_noticias|slice:":3" %}
+                        <li>
+                            <a href="{% url 'noticia_detalle' otra.pk %}">
+                                <span class="recent-news-date">{{ otra.fecha_publicacion|date:"d M, Y" }}</span>
+                                <span class="recent-news-title">{{ otra.titulo|truncatechars:64 }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </aside>
+
         </div>
 
         <!-- Sección de Otras Noticias Relacionadas -->
@@ -148,4 +190,27 @@
 
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const endpoint = "{% url 'api_analitica_evento' %}";
+    function enviarEventoAnalitica(tipo, referenciaId) {
+        const body = JSON.stringify({ tipo: tipo, referencia_id: referenciaId || 0 });
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }));
+        } else {
+            fetch(endpoint, { method: 'POST', body: body, keepalive: true }).catch(() => {});
+        }
+    }
+
+    document.querySelectorAll('.btn-share-hero-circle, .btn-share-wpp').forEach(btn => {
+        btn.addEventListener('click', () => enviarEventoAnalitica('noticia_compartida', {{ noticia.pk }}));
+    });
+
+    const btnWebMuni = document.querySelector('.btn-sidebar-portal');
+    if (btnWebMuni && btnWebMuni.href.includes('malagueno.gob.ar')) {
+        btnWebMuni.addEventListener('click', () => enviarEventoAnalitica('clic_web_municipal', 0));
+    }
+});
+</script>
 {% endblock %}

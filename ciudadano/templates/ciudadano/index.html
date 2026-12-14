@@ -24,25 +24,25 @@
 <section id="inicio" class="hero-section">
     <!-- Carrusel de Fondo Hero -->
     <div class="hero-carousel-bg" id="heroCarouselBg" aria-hidden="true">
-        <img src="{% static 'IMG/recorrido.jpg' %}" alt="Recorridos Malagueño" class="hero-slide active">
-        <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" class="hero-slide active">
+        <img src="{% static 'IMG/identidad/horno.jpg' %}" alt="Horno Histórico de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/iglesia_2.jpg' %}" alt="Iglesia de Malagueño" class="hero-slide" loading="lazy">
+        <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza de Malagueño" class="hero-slide" loading="lazy">
-        <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras y Sierras de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/estructura_1.jpg' %}" alt="Arquitectura Histórica de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/horno_1.jpg' %}" alt="Hornos Caleros de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Hornos Históricos y Plaza de Malagueño" class="hero-slide" loading="lazy">
-        <img src="{% static 'IMG/identidad/iglesia_2.jpg' %}" alt="Iglesia de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/la_perla_3.jpg' %}" alt="Entorno Natural de La Perla" class="hero-slide" loading="lazy">
     </div>
     <div class="hero-bg-overlay"></div>
     <div class="container" style="position: relative; z-index: 2;">
         <div class="hero-content">
-            <!-- Badge dorado: Próximo Evento -->
+            <!-- Badge institucional: Secretaría de Desarrollo Humano y Formación para el Empleo -->
             <div class="badge-proximo-evento">
-                <i class="fa-solid fa-calendar-days"></i>
-                <span>Recorridos  Malagueño</span>
+                <i class="fa-solid fa-landmark"></i>
+                <span>Secretaría de Desarrollo Humano y Formación para el Empleo</span>
             </div>
 
             <h1 class="hero-title">
@@ -67,16 +67,6 @@
         </div>
     </div>
 
-    <!-- Controles discretos del carrusel Hero -->
-    <div class="hero-carousel-controls" aria-label="Controles de imagen de portada">
-        <button type="button" class="hero-carousel-btn" id="heroPrevBtn" aria-label="Imagen anterior">
-            <i class="fa-solid fa-chevron-left"></i>
-        </button>
-        <div class="hero-carousel-dots" id="heroCarouselDots"></div>
-        <button type="button" class="hero-carousel-btn" id="heroNextBtn" aria-label="Imagen siguiente">
-            <i class="fa-solid fa-chevron-right"></i>
-        </button>
-    </div>
 </section>
 
 <!-- ----------------------------------------------------------------------- -->
@@ -84,18 +74,24 @@
 <!-- ----------------------------------------------------------------------- -->
 <section class="metrics-section">
     <div class="container">
-        <!-- Bloque de Fundamentación Institucional del Proyecto -->
-        <div class="project-foundation-banner">
-            <div class="foundation-badge">
-                <i class="fa-solid fa-compass-drafting"></i>
-                <span>Fundamentación y Propósito del Proyecto</span>
+        <!-- Bloque de Fundamentación Institucional + Logo -->
+        <div class="foundation-row-grid">
+            <div class="project-foundation-banner">
+                <div class="foundation-badge">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span>Fundamentación y Propósito del Proyecto</span>
+                </div>
+                <h2 class="foundation-title">
+                    Conectando Malagueño a través del Deporte, la Comunidad y el Comercio Local
+                </h2>
+                <p class="foundation-description">
+                   Este proyecto nace con el propósito de recorrer e integrar los diferentes rincones de Malagueño, conectando nuestros comercios de cercanía, puntos turísticos y lugares de interés patrimonial con la actividad física al aire libre. Promovemos una ciudad activa, saludable y sustentable donde peatones, participantes y deportistas disfrutan de recorridos planificados mientras impulsan el desarrollo de la economía local.
+                </p>
             </div>
-            <h2 class="foundation-title">
-                Conectando Malagueño a través del Deporte, la Comunidad y el Comercio Local
-            </h2>
-            <p class="foundation-description">
-               Este proyecto nace con el propósito de recorrer e integrar los diferentes rincones de Malagueño, conectando nuestros comercios de cercanía, puntos turísticos y lugares de interés patrimonial con la actividad física al aire libre. Promovemos una ciudad activa, saludable y sustentable donde peatones, participantes y deportistas disfrutan de recorridos planificados mientras impulsan el desarrollo de la economía local.
-            </p>
+
+            <div class="foundation-logo-card">
+                <img src="{% static 'IMG/identidad/institucional/logo.png' %}" alt="Recorridos Malagueño - Identidad Institucional" class="foundation-logo-img" loading="lazy">
+            </div>
         </div>
 
         <div class="metrics-grid">
@@ -175,15 +171,15 @@
                 </p>
 
                 <div class="sistema-inline-photos">
-                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Recorridos por senderos y regiones">
-                        <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Recorridos por senderos de Malagueño" loading="lazy">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/institucional/identidad_1.png' %}" data-title="Sistema de recorridos por regiones">
+                        <img src="{% static 'IMG/identidad/institucional/identidad_1.png' %}" alt="Sistema de recorridos por regiones" loading="lazy">
                         <div class="sistema-inline-photo-caption">
                             <span>Senderos y regiones</span>
                             <i class="fa-solid fa-expand"></i>
                         </div>
                     </div>
-                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/cantera.jpg' %}" data-title="Paisajes y canteras del ejido de Malagueño">
-                        <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Paisajes de Malagueño" loading="lazy">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/institucional/identidad_2.png' %}" data-title="Recorrido por el ejido de Malagueño">
+                        <img src="{% static 'IMG/identidad/institucional/identidad_2.png' %}" alt="Recorrido por el ejido de Malagueño" loading="lazy">
                         <div class="sistema-inline-photo-caption">
                             <span>Paisajes del ejido</span>
                             <i class="fa-solid fa-expand"></i>
@@ -212,15 +208,15 @@
                 </p>
 
                 <div class="sistema-inline-photos">
-                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/horno_palza.jpg' %}" data-title="Hornos Históricos y puntos de sellado">
-                        <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Hornos históricos y plaza de Malagueño" loading="lazy">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/institucional/identidad_3.png' %}" data-title="Pasaporte y puntos de sellado">
+                        <img src="{% static 'IMG/identidad/institucional/identidad_3.png' %}" alt="Pasaporte y puntos de sellado" loading="lazy">
                         <div class="sistema-inline-photo-caption">
                             <span>Puntos históricos</span>
                             <i class="fa-solid fa-expand"></i>
                         </div>
                     </div>
-                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Plaza Central y circuito comercial">
-                        <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y plaza central de Malagueño" loading="lazy">
+                    <div class="sistema-inline-photo" data-src="{% static 'IMG/identidad/institucional/identidad_4.png' %}" data-title="Credencial física y comercios adheridos">
+                        <img src="{% static 'IMG/identidad/institucional/identidad_4.png' %}" alt="Credencial física y comercios adheridos" loading="lazy">
                         <div class="sistema-inline-photo-caption">
                             <span>Plaza y comercios</span>
                             <i class="fa-solid fa-expand"></i>
@@ -275,6 +271,93 @@
                 <div class="region-card-head"><i class="fa-solid fa-route"></i> Sur</div>
                 <p class="region-card-locs">Punta de Agua, La Juanita, Falda del Cañete, Lagunilla y Montevideo.</p>
                 <div class="region-bottom-bar"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ----------------------------------------------------------------------- -->
+<!-- 2.2. SECCIÓN: GALERÍA IDENTIDAD DE MALAGUEÑO (ENCIMA DEL MAPA)          -->
+<!-- ----------------------------------------------------------------------- -->
+<section id="galeria-identidad" class="identidad-gallery-section">
+    <div class="container">
+        <div class="identidad-header-row">
+            <div>
+                <div class="identidad-badge">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <span>Patrimonio y Paisajes</span>
+                </div>
+                <h2 class="identidad-title">Identidad de Malagueño</h2>
+                <p class="identidad-desc">
+                    Postales de nuestros hornos históricos, la estación, plazas, reservas naturales y cada rincón que vas a descubrir en los recorridos.
+                </p>
+            </div>
+            <div class="identidad-nav-btns">
+                <button type="button" class="identidad-scroll-btn" id="galeriaPrevBtn" aria-label="Desplazar galería a la izquierda">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <button type="button" class="identidad-scroll-btn" id="galeriaNextBtn" aria-label="Desplazar galería a la derecha">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="identidad-carousel-track" id="identidadTrack">
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_arriba.jpg' %}" data-title="Hornos Históricos de Malagueño">
+                <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Hornos Históricos</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion.jpg' %}" data-title="Estación Ferroviaria de Malagueño">
+                <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación Ferroviaria de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Estación de Tren</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Iglesia y Plaza Central">
+                <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza Central" loading="lazy">
+                <div class="identidad-photo-caption"><span>Iglesia y Plaza</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla.jpg' %}" data-title="Región Norte: La Perla">
+                <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla" loading="lazy">
+                <div class="identidad-photo-caption"><span>La Perla</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cantera.jpg' %}" data-title="Canteras y Sierras de Malagueño">
+                <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Canteras y Sierras</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Caminatas y Senderos Comunitarios">
+                <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Caminata en Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Senderos y Caminata</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cruz.jpg' %}" data-title="Mirador de la Cruz">
+                <img src="{% static 'IMG/identidad/cruz.jpg' %}" alt="Mirador de la Cruz" loading="lazy">
+                <div class="identidad-photo-caption"><span>Mirador de la Cruz</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_cerca.jpg' %}" data-title="Patrimonio Calero - Hornos">
+                <img src="{% static 'IMG/identidad/horno_cerca.jpg' %}" alt="Patrimonio Calero" loading="lazy">
+                <div class="identidad-photo-caption"><span>Patrimonio Calero</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estructura_3.jpg' %}" data-title="Arquitectura Histórica">
+                <img src="{% static 'IMG/identidad/estructura_3.jpg' %}" alt="Arquitectura Histórica" loading="lazy">
+                <div class="identidad-photo-caption"><span>Arquitectura Histórica</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia.jpg' %}" data-title="Parroquia de Malagueño">
+                <img src="{% static 'IMG/identidad/iglesia.jpg' %}" alt="Parroquia de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Parroquia Local</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" data-title="Reserva y Naturaleza - La Perla">
+                <img src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" alt="Naturaleza en La Perla" loading="lazy">
+                <div class="identidad-photo-caption"><span>Naturaleza La Perla</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion_1.jpg' %}" data-title="Predio Ferroviario">
+                <img src="{% static 'IMG/identidad/estacion_1.jpg' %}" alt="Predio Ferroviario" loading="lazy">
+                <div class="identidad-photo-caption"><span>Predio Ferroviario</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_palza.jpg' %}" data-title="Plaza y Entorno Urbano">
+                <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Plaza y Entorno" loading="lazy">
+                <div class="identidad-photo-caption"><span>Entorno y Plaza</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/otro.jpg' %}" data-title="Postales de Malagueño">
+                <img src="{% static 'IMG/identidad/otro.jpg' %}" alt="Postales de Malagueño" loading="lazy">
+                <div class="identidad-photo-caption"><span>Postales Locales</span><i class="fa-solid fa-expand"></i></div>
             </div>
         </div>
     </div>
@@ -384,92 +467,10 @@
                 </a>
             </div>
         </div>
-    </div>
-</section>
 
-<!-- ----------------------------------------------------------------------- -->
-<!-- 3.1. SECCIÓN: GALERÍA IDENTIDAD DE MALAGUEÑO (DEBAJO DEL MAPA)          -->
-<!-- ----------------------------------------------------------------------- -->
-<section id="galeria-identidad" class="identidad-gallery-section">
-    <div class="container">
-        <div class="identidad-header-row">
-            <div>
-                <div class="identidad-badge">
-                    <i class="fa-solid fa-camera-retro"></i>
-                    <span>Patrimonio y Paisajes</span>
-                </div>
-                <h2 class="identidad-title">Identidad de Malagueño</h2>
-                <p class="identidad-desc">
-                    Postales de nuestros hornos históricos, la estación, plazas, reservas naturales y cada rincón que vas a descubrir en los recorridos.
-                </p>
-            </div>
-            <div class="identidad-nav-btns">
-                <button type="button" class="identidad-scroll-btn" id="galeriaPrevBtn" aria-label="Desplazar galería a la izquierda">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-                <button type="button" class="identidad-scroll-btn" id="galeriaNextBtn" aria-label="Desplazar galería a la derecha">
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="identidad-carousel-track" id="identidadTrack">
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_arriba.jpg' %}" data-title="Hornos Históricos de Malagueño">
-                <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Hornos Históricos</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion.jpg' %}" data-title="Estación Ferroviaria de Malagueño">
-                <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación Ferroviaria de Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Estación de Tren</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Iglesia y Plaza Central">
-                <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza Central" loading="lazy">
-                <div class="identidad-photo-caption"><span>Iglesia y Plaza</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla.jpg' %}" data-title="Región Norte: La Perla">
-                <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla" loading="lazy">
-                <div class="identidad-photo-caption"><span>La Perla</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cantera.jpg' %}" data-title="Canteras y Sierras de Malagueño">
-                <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras de Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Canteras y Sierras</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Caminatas y Senderos Comunitarios">
-                <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Caminata en Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Senderos y Caminata</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cruz.jpg' %}" data-title="Mirador de la Cruz">
-                <img src="{% static 'IMG/identidad/cruz.jpg' %}" alt="Mirador de la Cruz" loading="lazy">
-                <div class="identidad-photo-caption"><span>Mirador de la Cruz</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_cerca.jpg' %}" data-title="Patrimonio Calero - Hornos">
-                <img src="{% static 'IMG/identidad/horno_cerca.jpg' %}" alt="Patrimonio Calero" loading="lazy">
-                <div class="identidad-photo-caption"><span>Patrimonio Calero</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estructura_3.jpg' %}" data-title="Arquitectura Histórica">
-                <img src="{% static 'IMG/identidad/estructura_3.jpg' %}" alt="Arquitectura Histórica" loading="lazy">
-                <div class="identidad-photo-caption"><span>Arquitectura Histórica</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia.jpg' %}" data-title="Parroquia de Malagueño">
-                <img src="{% static 'IMG/identidad/iglesia.jpg' %}" alt="Parroquia de Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Parroquia Local</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" data-title="Reserva y Naturaleza - La Perla">
-                <img src="{% static 'IMG/identidad/la_perla_adentro.jpg' %}" alt="Naturaleza en La Perla" loading="lazy">
-                <div class="identidad-photo-caption"><span>Naturaleza La Perla</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion_1.jpg' %}" data-title="Predio Ferroviario">
-                <img src="{% static 'IMG/identidad/estacion_1.jpg' %}" alt="Predio Ferroviario" loading="lazy">
-                <div class="identidad-photo-caption"><span>Predio Ferroviario</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_palza.jpg' %}" data-title="Plaza y Entorno Urbano">
-                <img src="{% static 'IMG/identidad/horno_palza.jpg' %}" alt="Plaza y Entorno" loading="lazy">
-                <div class="identidad-photo-caption"><span>Entorno y Plaza</span><i class="fa-solid fa-expand"></i></div>
-            </div>
-            <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/otro.jpg' %}" data-title="Postales de Malagueño">
-                <img src="{% static 'IMG/identidad/otro.jpg' %}" alt="Postales de Malagueño" loading="lazy">
-                <div class="identidad-photo-caption"><span>Postales Locales</span><i class="fa-solid fa-expand"></i></div>
-            </div>
+        <!-- Logo institucional blanco centrado debajo del mapa -->
+        <div class="identidad-logo-wrap">
+            <img src="{% static 'IMG/identidad/institucional/logo_blanco.png' %}" alt="Recorridos Malagueño - Logo Institucional" class="identidad-logo-img" loading="lazy">
         </div>
     </div>
 </section>
@@ -706,6 +707,21 @@
             if (e.key === 'ArrowRight') abrirLightbox(lbIdx + 1);
         });
 
+        // 3. Tracking discreto de inicio de recorrido GPS
+        const btnPedalearGps = document.getElementById('btn-pedalear-gps');
+        if (btnPedalearGps) {
+            btnPedalearGps.addEventListener('click', () => {
+                const mapEl = document.getElementById('mapa-publico');
+                const cId = mapEl ? (parseInt(mapEl.getAttribute('data-circuito-id') || '0', 10) || 0) : 0;
+                const body = JSON.stringify({ tipo: 'inicio_recorrido_clic', referencia_id: cId });
+                const endpoint = "{% url 'api_analitica_evento' %}";
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }));
+                } else {
+                    fetch(endpoint, { method: 'POST', body: body, keepalive: true }).catch(() => {});
+                }
+            });
+        }
     });
 </script>
 {% endblock %}

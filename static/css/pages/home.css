@@ -117,20 +117,21 @@
   max-width: 650px;
 }
 
-/* Pill Dorado: Próximo Evento */
+/* Pill Institucional: Secretaría de Desarrollo Humano y Formación para el Empleo */
 .badge-proximo-evento {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #f59e0b;
-  color: #1e293b;
+  background-color: #2e7d32;
+  color: #ffffff;
   font-family: 'Outfit', sans-serif;
   font-size: 0.82rem;
   font-weight: 700;
-  padding: 0.35rem 0.95rem;
+  padding: 0.38rem 1rem;
   border-radius: 9999px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+  border: none;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.35);
 }
 
 .hero-title {
@@ -215,15 +216,49 @@
   position: relative;
 }
 
-/* Banner de Fundamentación del Proyecto */
+/* Banner de Fundamentación del Proyecto + Logo Institucional */
+.foundation-row-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+  margin-bottom: 2.25rem;
+}
+
 .project-foundation-banner {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-left: 5px solid #16a34a;
   border-radius: 16px;
   padding: 1.85rem 2.25rem;
-  margin-bottom: 2.25rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.foundation-logo-card {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.foundation-logo-img {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+  border-radius: 10px;
+}
+
+@media (max-width: 960px) {
+  .foundation-row-grid {
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+  }
 }
 
 .foundation-badge {
@@ -427,7 +462,7 @@
 .circuit-map-section {
   background: #0b321a;
   color: #ffffff;
-  padding: 4.5rem 0 3.5rem 0;
+  padding: 2.5rem 0 4.5rem 0;
 }
 
 .section-top-flex {
@@ -587,6 +622,7 @@
     align-items: stretch;
     padding: 0.75rem 0.85rem;
   }
+
   .circuitos-select-group {
     flex: none;
     width: 100%;
@@ -594,15 +630,18 @@
     align-items: stretch;
     gap: 0.45rem;
   }
+
   .select-circuito-publico {
     flex: none;
     max-width: 100%;
     width: 100%;
     height: 42px;
   }
+
   .circuitos-ver-todos-wrap {
     margin-left: 0;
   }
+
   .btn-ver-todos-circuitos {
     width: 100%;
     justify-content: center;
@@ -894,6 +933,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 1.15rem;
   }
+
   .news-clean-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -903,17 +943,21 @@
   .hero-section {
     padding: 7rem 0 4rem 0;
   }
+
   .metrics-section {
     padding: 2.25rem 0;
   }
+
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.85rem;
   }
+
   .metric-card {
     height: 140px;
     border-radius: 14px;
   }
+
   .metric-icon-box {
     width: 30px;
     height: 30px;
@@ -921,19 +965,24 @@
     left: 10px;
     font-size: 0.85rem;
   }
+
   .metric-number {
     font-size: 2.1rem;
   }
+
   .metric-label {
     font-size: 0.72rem;
   }
+
   .news-clean-grid {
     grid-template-columns: 1fr;
   }
+
   .section-top-flex {
     flex-direction: column;
     align-items: flex-start;
   }
+
   .floating-circuit-card {
     position: static;
     width: 100%;
@@ -941,6 +990,7 @@
     box-shadow: none;
     border: 1px solid #e2e8f0;
   }
+
   .map-interactive-wrapper {
     height: 400px;
   }
@@ -951,12 +1001,15 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 0.65rem;
   }
+
   .metric-card {
     height: 128px;
   }
+
   .metric-number {
     font-size: 1.75rem;
   }
+
   .metric-label {
     font-size: 0.68rem;
   }
@@ -1214,17 +1267,33 @@
 }
 
 /* -------------------------------------------------------------------------
-   8. GALERÍA IDENTIDAD DE MALAGUEÑO (DEBAJO DEL MAPA) Y LIGHTBOX
+   8. GALERÍA IDENTIDAD DE MALAGUEÑO (ENCIMA DEL MAPA) Y LIGHTBOX
    ------------------------------------------------------------------------- */
 .identidad-gallery-section {
   background: #0b321a;
   color: #ffffff;
-  padding: 1.5rem 0 4.5rem 0;
+  padding: 3.5rem 0 1.5rem 0;
 }
 
 .identidad-gallery-section .container {
-  padding-top: 2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.identidad-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+
+.identidad-logo-img {
+  max-width: 280px;
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  opacity: 0.95;
 }
 
 .identidad-header-row {
@@ -1411,9 +1480,22 @@
   z-index: 100000;
 }
 
-.lightbox-close { top: 1.25rem; right: 1.5rem; }
-.lightbox-prev { left: 1.25rem; top: 50%; transform: translateY(-50%); }
-.lightbox-next { right: 1.25rem; top: 50%; transform: translateY(-50%); }
+.lightbox-close {
+  top: 1.25rem;
+  right: 1.5rem;
+}
+
+.lightbox-prev {
+  left: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-next {
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
 
 @media (max-width: 1024px) {
   .regiones-grid {
@@ -1424,131 +1506,197 @@
 @media (max-width: 768px) {
   .hero-section {
     min-height: auto;
-    padding: 5.5rem 0 3rem 0;
+    padding: 5.25rem 0 2.5rem 0;
   }
+
   .hero-bg-overlay {
     background: linear-gradient(180deg, rgba(8, 28, 14, 0.78) 0%, rgba(8, 28, 14, 0.72) 100%);
   }
+
   .hero-content {
-    text-align: center;
-    margin: 0 auto;
+    text-align: left;
+    margin: 0;
   }
-  .badge-proximo-evento,
+
+  .badge-proximo-evento {
+    font-size: clamp(0.56rem, 2.55vw, 0.72rem);
+    line-height: 1.2;
+    padding: 0.28rem 0.65rem;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    margin-bottom: 0.9rem;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .foundation-badge,
+  .sistema-card-badge,
+  .circuit-badge,
+  .identidad-badge,
+  .news-badge {
+    font-size: clamp(0.6rem, 2.7vw, 0.74rem);
+    padding: 0.28rem 0.7rem;
+    gap: 0.35rem;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .hero-title-main,
   .hero-carousel-controls {
     display: none;
   }
+
   .hero-title {
-    font-size: clamp(1.75rem, 6.2vw, 2.25rem);
-    margin-bottom: 0.85rem;
+    font-size: clamp(1.65rem, 6vw, 2.15rem);
+    margin-bottom: 0.75rem;
   }
+
   .hero-description {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
     line-height: 1.5;
-    margin: 0 auto 1.5rem auto;
-    max-width: 95%;
+    margin: 0 0 1.35rem 0;
+    max-width: 100%;
   }
+
   .hero-actions {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    max-width: 280px;
-    margin: 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 100%;
+    margin: 0;
   }
+
   .hero-actions a {
+    width: auto;
+    padding: 0.65rem 1.15rem;
+    font-size: 0.86rem;
     justify-content: center;
-    width: 100%;
   }
+
   .sistema-pasaporte-section {
     padding: 2.5rem 0;
   }
+
   .sistema-cards-grid {
     grid-template-columns: 1fr;
     gap: 1.15rem;
   }
+
   .sistema-info-card {
     padding: 1.35rem 1.25rem;
     border-radius: 16px;
   }
+
   .sistema-card-title {
     font-size: 1.22rem;
   }
+
   .sistema-inline-photo {
     height: 126px;
   }
+
   .regiones-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
   }
+
   .regiones-grid .region-card:last-child {
     grid-column: 1 / -1;
   }
+
   .circuit-map-section {
     padding: 3rem 0 2.25rem 0;
   }
+
   .circuit-header-title {
     font-size: clamp(1.55rem, 5.5vw, 2.1rem);
   }
+
   .identidad-gallery-section {
     padding: 1.25rem 0 3rem 0;
   }
+
   .identidad-title {
     font-size: 1.35rem;
   }
+
   .identidad-carousel-track {
     gap: 0.75rem;
   }
+
   .identidad-photo-card {
     flex: 0 0 100%;
     width: 100%;
     height: 225px;
     scroll-snap-align: start;
   }
+
   .lightbox-close {
     top: 0.85rem;
     right: 0.85rem;
   }
+
   .lightbox-prev,
   .lightbox-next {
     width: 38px;
     height: 38px;
     font-size: 0.95rem;
   }
-  .lightbox-prev { left: 0.5rem; }
-  .lightbox-next { right: 0.5rem; }
+
+  .lightbox-prev {
+    left: 0.5rem;
+  }
+
+  .lightbox-next {
+    right: 0.5rem;
+  }
 }
 
 @media (max-width: 480px) {
   .hero-section {
-    padding: 5.25rem 0 2.75rem 0;
+    padding: 4.85rem 0 2.35rem 0;
   }
+
   .sistema-inline-photos {
     gap: 0.55rem;
   }
+
   .sistema-inline-photo {
     height: 112px;
   }
+
   .sistema-inline-photo-caption {
     font-size: 0.68rem;
     padding: 0.85rem 0.5rem 0.4rem;
   }
+
   .regiones-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.65rem;
   }
+
   .region-card {
     padding: 0.85rem 0.85rem 1.05rem;
   }
+
   .region-card-head {
     font-size: 0.9rem;
   }
+
   .region-card-locs {
     font-size: 0.76rem;
   }
+
   .map-interactive-wrapper {
     height: 330px;
   }
+
   .identidad-photo-card {
     flex: 0 0 100%;
     height: 210px;

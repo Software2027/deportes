@@ -131,3 +131,18 @@ def csrf_failure_view(request, reason=""):
     )
     response._custom_error_rendered = True
     return response
+
+
+class AnalyticsMiddleware:
+    """
+    Middleware ligero para contabilizar vistas reales por sección del portal ciudadano
+    y visitantes únicos diarios sin afectar el rendimiento de las respuestas.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        from ciudadano.analytics import registrar_vista_pagina
+        registrar_vista_pagina(request, response)
+        return response

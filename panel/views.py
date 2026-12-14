@@ -22,6 +22,7 @@ from django.contrib.auth.decorators import login_required
 from ciudadano.models import (
     CircuitoGeneral, SubCircuito, CategoriaComercio, ComercioAdherido,
     RecorridoCiclista, Noticia, RegistroGPS, Ciclista, PuntosTramo, ParadaRecorrido,
+    ResumenVisitaSeccion, VisitanteDiario, EventoAnaliticaDiario,
     TIPOS_MOVILIDAD, DIFICULTADES_CIRCUITO
 )
 from ciudadano.utils import (
@@ -147,20 +148,17 @@ def _formatear_tiempo_relativo(dt):
     return dt.strftime("%d/%m")
 
 
-def _generar_grafico_semanal_svg(dias_semana):
+def _construir_svg_doble_curva(dias, clave1, clave2):
     """
-    Genera los paths SVG (área y línea) con curvas de Bézier cúbicas suaves
-    para representar con total precisión los datos reales de los últimos 7 días.
-    Coordenadas: X de 50 a 880 (ancho útil 830, paso 830/6 ~ 138.33)
-                 Y de 230 (0) a 30 (max_val) (alto útil 200)
+    Construye coordenadas y paths SVG de curvas Bézier cúbicas suaves para dos series diarias.
+    Reutilizado por el gráfico de Participación Semanal y por Analítica de Visualizaciones.
     """
     max_val = max(
-        max([d['inscritos'] for d in dias_semana]),
-        max([d['activos'] for d in dias_semana]),
+        max((d[clave1] for d in dias), default=0),
+        max((d[clave2] for d in dias), default=0),
         4
     )
 
-    # 5 niveles de líneas horizontales para el Eje Y
     eje_y = [
         {'y': 30, 'valor': max_val},
         {'y': 80, 'valor': int(round(max_val * 0.75))},
@@ -169,10 +167,12 @@ def _generar_grafico_semanal_svg(dias_semana):
         {'y': 230, 'valor': 0},
     ]
 
+    divisor = max(len(dias) - 1, 1)
+
     def _calcular_puntos(clave, clave_opuesta):
         pts = []
-        for i, d in enumerate(dias_semana):
-            x = 50.0 + i * (830.0 / 6.0)
+        for i, d in enumerate(dias):
+            x = 50.0 + i * (830.0 / float(divisor))
             val = d[clave]
             val_op = d[clave_opuesta]
             y = 230.0 - (float(val) / float(max_val)) * 190.0
@@ -202,27 +202,178 @@ def _generar_grafico_semanal_svg(dias_semana):
         area_path = f"{line_path} L {pts[-1]['x']},230 L {pts[0]['x']},230 Z"
         return line_path, area_path
 
-    pts_inscritos = _calcular_puntos('inscritos', 'activos')
-    pts_activos = _calcular_puntos('activos', 'inscritos')
+    pts_1 = _calcular_puntos(clave1, clave2)
+    pts_2 = _calcular_puntos(clave2, clave1)
+    line_1, area_1 = _construir_bezier_path(pts_1)
+    line_2, area_2 = _construir_bezier_path(pts_2)
 
-    line_inscritos, area_inscritos = _construir_bezier_path(pts_inscritos)
-    line_activos, area_activos = _construir_bezier_path(pts_activos)
+    return {
+        'eje_y': eje_y,
+        'dias': [d['label'] for d in dias],
+        'pts_1': pts_1,
+        'pts_2': pts_2,
+        'line_1': line_1,
+        'area_1': area_1,
+        'line_2': line_2,
+        'area_2': area_2,
+    }
 
+
+def _calcular_analitica_portal(periodo='7d'):
+    """
+    Calcula las métricas de audiencia, vistas por sección, eventos de interacción
+    y la serie diaria de los últimos 7 días para el gráfico SVG del dashboard.
+    """
+    hoy = timezone.localdate() if hasattr(timezone, 'localdate') else timezone.now().date()
+    periodos_validos = {'hoy', '7d', '30d', 'historico'}
+    if periodo not in periodos_validos:
+        periodo = '7d'
+
+    if periodo == 'hoy':
+        fecha_desde = hoy
+    elif periodo == '7d':
+        fecha_desde = hoy - timedelta(days=6)
+    elif periodo == '30d':
+        fecha_desde = hoy - timedelta(days=29)
+    else:
+        fecha_desde = None
+
+    filtro_fecha = {'fecha__gte': fecha_desde} if fecha_desde else {}
+
+    # 1. Visitantes reales únicos en el período
+    visitantes_unicos_total = (
+        VisitanteDiario.objects.filter(**filtro_fecha)
+        .values('visitor_hash')
+        .distinct()
+        .count()
+    )
+
+    # 2. Vistas y visitantes únicos agrupados por sección
+    etiquetas_secciones = dict(ResumenVisitaSeccion.SECCIONES)
+    resumen_qs = (
+        ResumenVisitaSeccion.objects.filter(**filtro_fecha)
+        .values('seccion')
+        .annotate(vistas=Sum('vistas_totales'), unicos=Sum('visitantes_unicos'))
+        .order_by('-vistas')
+    )
+    resumen_lista = list(resumen_qs)
+    total_vistas_secciones = sum(item['vistas'] or 0 for item in resumen_lista)
+    max_vistas_sec = max((item['vistas'] or 0 for item in resumen_lista), default=0)
+
+    vistas_por_seccion = []
+    for item in resumen_lista:
+        vistas = item['vistas'] or 0
+        porcentaje = int(round((vistas / max_vistas_sec) * 100)) if max_vistas_sec > 0 else 0
+        vistas_por_seccion.append({
+            'clave': item['seccion'],
+            'nombre': etiquetas_secciones.get(item['seccion'], item['seccion'].title()),
+            'vistas': vistas,
+            'unicos': item['unicos'] or 0,
+            'porcentaje': porcentaje,
+        })
+
+    # 3. Eventos de interacción (noticias compartidas, inicios de recorrido, clics)
+    eventos_qs = (
+        EventoAnaliticaDiario.objects.filter(**filtro_fecha)
+        .values('tipo_evento')
+        .annotate(total=Sum('cantidad'))
+    )
+    totales_eventos = {e['tipo_evento']: (e['total'] or 0) for e in eventos_qs}
+
+    recorridos_qs = RecorridoCiclista.objects.all()
+    if fecha_desde:
+        inicio_dt = timezone.make_aware(datetime.combine(fecha_desde, time.min))
+        recorridos_qs = recorridos_qs.filter(inicio__gte=inicio_dt)
+    inicios_recorrido_reales = recorridos_qs.count()
+
+    # 3.1. Top noticias más leídas y compartidas
+    compartidos_por_noticia = {
+        row['referencia_id']: (row['total'] or 0)
+        for row in EventoAnaliticaDiario.objects.filter(
+            tipo_evento='noticia_compartida', referencia_id__gt=0, **filtro_fecha
+        ).values('referencia_id').annotate(total=Sum('cantidad'))
+    }
+    top_noticias = [
+        {
+            'titulo': n.titulo,
+            'vistas': n.vistas or 0,
+            'compartidas': compartidos_por_noticia.get(n.id, 0),
+        }
+        for n in Noticia.objects.filter(estado='Publicado').order_by('-vistas', '-fecha_publicacion')[:4]
+    ]
+
+    # 4. Serie diaria de los últimos 7 días (Vistas Totales vs Usuarios Reales Únicos)
+    dias_nombres_es = {0: 'Lun', 1: 'Mar', 2: 'Mié', 3: 'Jue', 4: 'Vie', 5: 'Sáb', 6: 'Dom'}
+    hace_6_dias = hoy - timedelta(days=6)
+    vistas_por_dia = {
+        row['fecha']: (row['total'] or 0)
+        for row in ResumenVisitaSeccion.objects.filter(fecha__gte=hace_6_dias)
+        .values('fecha')
+        .annotate(total=Sum('vistas_totales'))
+    }
+    unicos_por_dia = {
+        row['fecha']: (row['total'] or 0)
+        for row in VisitanteDiario.objects.filter(fecha__gte=hace_6_dias)
+        .values('fecha')
+        .annotate(total=Count('id'))
+    }
+
+    dias_analitica = []
+    for i in range(6, -1, -1):
+        d = hoy - timedelta(days=i)
+        dias_analitica.append({
+            'fecha': d,
+            'fecha_str': d.strftime("%d/%m"),
+            'label': 'Hoy' if i == 0 else dias_nombres_es[d.weekday()],
+            'vistas': vistas_por_dia.get(d, 0),
+            'unicos': unicos_por_dia.get(d, 0),
+        })
+
+    svg_analitica = _construir_svg_doble_curva(dias_analitica, 'vistas', 'unicos')
+    pico = max(dias_analitica, key=lambda x: x['vistas']) if dias_analitica else None
+
+    return {
+        'periodo': periodo,
+        'visitantes_unicos': visitantes_unicos_total,
+        'vistas_totales': total_vistas_secciones,
+        'noticias_compartidas': totales_eventos.get('noticia_compartida', 0),
+        'inicios_recorrido_reales': inicios_recorrido_reales,
+        'inicios_recorrido_clics': totales_eventos.get('inicio_recorrido_clic', 0),
+        'clics_web_municipal': totales_eventos.get('clic_web_municipal', 0),
+        'vistas_por_seccion': vistas_por_seccion,
+        'top_noticias': top_noticias,
+        'pico_dia': pico['label'] if (pico and pico['vistas'] > 0) else "Sin pico",
+        'eje_y': svg_analitica['eje_y'],
+        'dias': svg_analitica['dias'],
+        'line_vistas': svg_analitica['line_1'],
+        'area_vistas': svg_analitica['area_1'],
+        'line_unicos': svg_analitica['line_2'],
+        'area_unicos': svg_analitica['area_2'],
+        'pts_vistas': svg_analitica['pts_1'],
+        'pts_unicos': svg_analitica['pts_2'],
+    }
+
+
+def _generar_grafico_semanal_svg(dias_semana):
+    """
+    Genera los paths SVG (área y línea) para Participación Semanal (últimos 7 días).
+    """
+    svg_data = _construir_svg_doble_curva(dias_semana, 'inscritos', 'activos')
     total_activos_semana = sum(d['activos'] for d in dias_semana)
     total_inscritos_semana = sum(d['inscritos'] for d in dias_semana)
     pico = max(dias_semana, key=lambda x: x['activos']) if dias_semana else None
 
     return {
-        'eje_y': eje_y,
-        'dias': [d['label'] for d in dias_semana],
-        'line_inscritos': line_inscritos,
-        'area_inscritos': area_inscritos,
-        'line_activos': line_activos,
-        'area_activos': area_activos,
-        'ultimo_pto_inscritos': pts_inscritos[-1] if pts_inscritos else None,
-        'ultimo_pto_activos': pts_activos[-1] if pts_activos else None,
-        'pts_inscritos': pts_inscritos,
-        'pts_activos': pts_activos,
+        'eje_y': svg_data['eje_y'],
+        'dias': svg_data['dias'],
+        'line_inscritos': svg_data['line_1'],
+        'area_inscritos': svg_data['area_1'],
+        'line_activos': svg_data['line_2'],
+        'area_activos': svg_data['area_2'],
+        'ultimo_pto_inscritos': svg_data['pts_1'][-1] if svg_data['pts_1'] else None,
+        'ultimo_pto_activos': svg_data['pts_2'][-1] if svg_data['pts_2'] else None,
+        'pts_inscritos': svg_data['pts_1'],
+        'pts_activos': svg_data['pts_2'],
         'total_activos_semana': total_activos_semana,
         'total_inscritos_semana': total_inscritos_semana,
         'pico_dia': pico['label'] if (pico and pico['activos'] > 0) else "Sin pico",
@@ -454,6 +605,10 @@ def dashboard_view(request):
             'color': '#94a3b8',
         })
 
+    # 7.2. Analítica de Visualizaciones y Audiencia del Portal
+    periodo_analitica = request.GET.get('periodo', '7d').strip().lower()
+    analitica_portal = _calcular_analitica_portal(periodo_analitica)
+
     # Serialización de etapas para el trazado del circuito activo
     subcircuitos_json = []
     if circuito_activo:
@@ -500,6 +655,7 @@ def dashboard_view(request):
         'impacto_comercial': impacto_comercial,
         'estadisticas_genero': estadisticas_genero,
         'total_genero': total_ciclistas_gen,
+        'analitica': analitica_portal,
         'subcircuitos_json': subcircuitos_json,
         'comercios_json': comercios_json,
     }

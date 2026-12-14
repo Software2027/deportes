@@ -548,7 +548,7 @@ class PublicViewsTestCase(TestCase):
         self.assertNotContains(response, "news-read-views")
 
     def test_noticia_detalle_hero_oscuro_sin_vistas(self):
-        """El detalle de noticia debe tener hero oscuro con título y descripción, sin contador de lecturas."""
+        """El detalle de noticia debe tener hero compacto oscuro, diseño en 2 columnas y sin contador de lecturas."""
         noticia = Noticia.objects.create(
             titulo="Incremento del 20% en el uso de bicicletas",
             contenido="El observatorio de movilidad urbana registró un aumento significativo en traslados sustentables diarios.",
@@ -559,8 +559,10 @@ class PublicViewsTestCase(TestCase):
         response = self.client.get(f'/noticia/{noticia.pk}/')
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'ciudadano/noticia_detalle.html')
-        self.assertContains(response, "article-hero-section")
-        self.assertContains(response, "article-hero-overlay")
+        self.assertContains(response, "article-hero-compact")
+        self.assertContains(response, "article-hero-compact-overlay")
+        self.assertContains(response, "article-editorial-grid")
+        self.assertContains(response, "article-sidebar-column")
         self.assertContains(response, "Incremento del 20% en el uso de bicicletas")
         self.assertContains(response, "El observatorio de movilidad urbana registró un aumento significativo")
         # Asegurar que no se muestre el texto de lecturas ni vistas
@@ -759,6 +761,69 @@ class RecorridoLargadaYParadaTestCase(TestCase):
         self.assertTemplateUsed(response, 'errores/403.html')
         self.assertContains(response, "CÓDIGO 403", status_code=403)
         self.assertContains(response, "Tu sesión de formulario expiró", status_code=403)
+
+
+class AnalyticsTrackingTestCase(TestCase):
+    """Pruebas del sistema de analítica de vistas por sección, visitantes únicos y eventos."""
+
+    def test_conteo_vistas_y_visitantes_unicos_por_seccion(self):
+        from ciudadano.models import ResumenVisitaSeccion, VisitanteDiario
+        ua_navegador = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
+
+        # Dos visitas del mismo navegador a portada -> 2 vistas totales, 1 único
+        r1 = self.client.get('/', HTTP_USER_AGENT=ua_navegador)
+        r2 = self.client.get('/', HTTP_USER_AGENT=ua_navegador)
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+
+        # Un segundo visitante distinto
+        self.client.get('/', HTTP_USER_AGENT='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1')
+
+        resumen = ResumenVisitaSeccion.objects.get(seccion='inicio')
+        self.assertEqual(resumen.vistas_totales, 3)
+        self.assertEqual(resumen.visitantes_unicos, 2)
+        self.assertEqual(VisitanteDiario.objects.count(), 2)
+
+    def test_bots_y_rutas_internas_no_se_contabilizan(self):
+        from ciudadano.models import ResumenVisitaSeccion
+        self.client.get('/', HTTP_USER_AGENT='Googlebot/2.1 (+http://www.google.com/bot.html)')
+        self.client.get('/panel/login/', HTTP_USER_AGENT='Mozilla/5.0 Chrome/126.0')
+        self.assertEqual(ResumenVisitaSeccion.objects.count(), 0)
+
+    def test_endpoint_eventos_analitica_y_dashboard(self):
+        import json
+        from ciudadano.models import EventoAnaliticaDiario
+        ua_navegador = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
+
+        resp = self.client.post(
+            '/api/analitica/evento/',
+            data=json.dumps({'tipo': 'noticia_compartida', 'referencia_id': 7}),
+            content_type='application/json',
+            HTTP_USER_AGENT=ua_navegador,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.json()['ok'])
+
+        ev = EventoAnaliticaDiario.objects.get(tipo_evento='noticia_compartida', referencia_id=7)
+        self.assertEqual(ev.cantidad, 1)
+
+        # Verificar que el dashboard muestra la sección de analítica
+        admin_user = User.objects.create_superuser(
+            username='admin_analitica',
+            email='analitica@malagueno.gob.ar',
+            password='password123',
+        )
+        self.client.force_login(admin_user)
+        session = self.client.session
+        session['tipo_sesion'] = 'administrador'
+        session.save()
+
+        dash = self.client.get('/panel/?periodo=hoy')
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(dash, 'Analítica de Visualizaciones y Audiencia')
+        self.assertContains(dash, 'Usuarios Reales')
+        self.assertContains(dash, 'Compartidas')
+
 
 
 

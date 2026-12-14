@@ -92,7 +92,7 @@
                         <input type="text"
                                id="autorInput"
                                name="autor_nombre"
-                               value="{{ noticia.autor_nombre|default:request.user.get_full_name|default:request.user.username }}"
+                               value="{{ noticia.autor_nombre|default:'' }}"
                                placeholder="Ej: Elena Gómez o Prensa Municipal"
                                class="form-control-custom">
                     </div>

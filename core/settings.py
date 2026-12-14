@@ -55,6 +55,7 @@ MIDDLEWARE = [
     'core.middleware.RoleIsolationMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'core.middleware.CustomErrorPagesMiddleware',
+    'core.middleware.AnalyticsMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
