@@ -1419,6 +1419,26 @@
   font-size: 0.85rem;
 }
 
+.identidad-video-badge {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(11, 50, 26, 0.82);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(4px);
+}
+
 /* Lightbox Modal */
 .identidad-lightbox {
   position: fixed;
@@ -1446,7 +1466,8 @@
   gap: 0.85rem;
 }
 
-.lightbox-inner img {
+.lightbox-inner img,
+.lightbox-inner video {
   max-width: 100%;
   max-height: 78vh;
   object-fit: contain;

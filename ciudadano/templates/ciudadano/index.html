@@ -25,7 +25,13 @@
     <!-- Carrusel de Fondo Hero -->
     <div class="hero-carousel-bg" id="heroCarouselBg" aria-hidden="true">
         <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" class="hero-slide active">
+        <video class="hero-slide hero-video-slide" muted playsinline loop preload="metadata" poster="{% static 'IMG/identidad/horno_arriba.jpg' %}">
+            <source src="{% static 'IMG/identidad/videos/horno.mp4' %}" type="video/mp4">
+        </video>
         <img src="{% static 'IMG/identidad/horno.jpg' %}" alt="Horno Histórico de Malagueño" class="hero-slide" loading="lazy">
+        <video class="hero-slide hero-video-slide" muted playsinline loop preload="metadata" poster="{% static 'IMG/identidad/iglesia_2.jpg' %}">
+            <source src="{% static 'IMG/identidad/videos/iglesia.mp4' %}" type="video/mp4">
+        </video>
         <img src="{% static 'IMG/identidad/iglesia_2.jpg' %}" alt="Iglesia de Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla Malagueño" class="hero-slide" loading="lazy">
         <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación de Malagueño" class="hero-slide" loading="lazy">
@@ -307,6 +313,11 @@
                 <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" loading="lazy">
                 <div class="identidad-photo-caption"><span>Hornos Históricos</span><i class="fa-solid fa-expand"></i></div>
             </div>
+            <div class="identidad-photo-card is-video" data-type="video" data-src="{% static 'IMG/identidad/videos/horno.mp4' %}" data-title="Video: Hornos Históricos de Malagueño">
+                <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Video Hornos Históricos de Malagueño" loading="lazy">
+                <span class="identidad-video-badge"><i class="fa-solid fa-play"></i> Video</span>
+                <div class="identidad-photo-caption"><span>Video: Hornos Históricos</span><i class="fa-solid fa-circle-play"></i></div>
+            </div>
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/estacion.jpg' %}" data-title="Estación Ferroviaria de Malagueño">
                 <img src="{% static 'IMG/identidad/estacion.jpg' %}" alt="Estación Ferroviaria de Malagueño" loading="lazy">
                 <div class="identidad-photo-caption"><span>Estación de Tren</span><i class="fa-solid fa-expand"></i></div>
@@ -314,6 +325,11 @@
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" data-title="Iglesia y Plaza Central">
                 <img src="{% static 'IMG/identidad/iglesia_palaza.jpg' %}" alt="Iglesia y Plaza Central" loading="lazy">
                 <div class="identidad-photo-caption"><span>Iglesia y Plaza</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card is-video" data-type="video" data-src="{% static 'IMG/identidad/videos/iglesia.mp4' %}" data-title="Video: Iglesia de Malagueño">
+                <img src="{% static 'IMG/identidad/iglesia_2.jpg' %}" alt="Video Iglesia de Malagueño" loading="lazy">
+                <span class="identidad-video-badge"><i class="fa-solid fa-play"></i> Video</span>
+                <div class="identidad-photo-caption"><span>Video: Iglesia Local</span><i class="fa-solid fa-circle-play"></i></div>
             </div>
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/la_perla.jpg' %}" data-title="Región Norte: La Perla">
                 <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="La Perla" loading="lazy">
@@ -323,6 +339,11 @@
                 <img src="{% static 'IMG/identidad/cantera.jpg' %}" alt="Canteras de Malagueño" loading="lazy">
                 <div class="identidad-photo-caption"><span>Canteras y Sierras</span><i class="fa-solid fa-expand"></i></div>
             </div>
+            <div class="identidad-photo-card is-video" data-type="video" data-src="{% static 'IMG/identidad/videos/estructura.mp4' %}" data-title="Video: Patrimonio Arquitectónico">
+                <img src="{% static 'IMG/identidad/estructura_1.jpg' %}" alt="Video Patrimonio Arquitectónico" loading="lazy">
+                <span class="identidad-video-badge"><i class="fa-solid fa-play"></i> Video</span>
+                <div class="identidad-photo-caption"><span>Video: Arquitectura</span><i class="fa-solid fa-circle-play"></i></div>
+            </div>
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/caminata.jpg' %}" data-title="Caminatas y Senderos Comunitarios">
                 <img src="{% static 'IMG/identidad/caminata.jpg' %}" alt="Caminata en Malagueño" loading="lazy">
                 <div class="identidad-photo-caption"><span>Senderos y Caminata</span><i class="fa-solid fa-expand"></i></div>
@@ -330,6 +351,11 @@
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/cruz.jpg' %}" data-title="Mirador de la Cruz">
                 <img src="{% static 'IMG/identidad/cruz.jpg' %}" alt="Mirador de la Cruz" loading="lazy">
                 <div class="identidad-photo-caption"><span>Mirador de la Cruz</span><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="identidad-photo-card is-video" data-type="video" data-src="{% static 'IMG/identidad/videos/malagueno.mp4' %}" data-title="Video: Recorriendo Malagueño">
+                <img src="{% static 'IMG/identidad/la_perla.jpg' %}" alt="Video Recorriendo Malagueño" loading="lazy">
+                <span class="identidad-video-badge"><i class="fa-solid fa-play"></i> Video</span>
+                <div class="identidad-photo-caption"><span>Video: Malagueño</span><i class="fa-solid fa-circle-play"></i></div>
             </div>
             <div class="identidad-photo-card" data-src="{% static 'IMG/identidad/horno_cerca.jpg' %}" data-title="Patrimonio Calero - Hornos">
                 <img src="{% static 'IMG/identidad/horno_cerca.jpg' %}" alt="Patrimonio Calero" loading="lazy">
@@ -599,6 +625,7 @@
     <button type="button" class="lightbox-prev" id="lightboxPrev" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
     <div class="lightbox-inner">
         <img id="lightboxImg" src="" alt="">
+        <video id="lightboxVideo" controls playsinline style="display: none;"></video>
         <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
     <button type="button" class="lightbox-next" id="lightboxNext" aria-label="Foto siguiente"><i class="fa-solid fa-chevron-right"></i></button>
@@ -623,9 +650,18 @@
 
         function mostrarSlideHero(nuevoIdx) {
             if (!heroSlides.length) return;
-            heroSlides[heroIdx].classList.remove('active');
+            const saliente = heroSlides[heroIdx];
+            saliente.classList.remove('active');
+            if (saliente.tagName === 'VIDEO') {
+                saliente.pause();
+            }
             heroIdx = (nuevoIdx + heroSlides.length) % heroSlides.length;
-            heroSlides[heroIdx].classList.add('active');
+            const entrante = heroSlides[heroIdx];
+            entrante.classList.add('active');
+            if (entrante.tagName === 'VIDEO') {
+                const p = entrante.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
             if (heroDotsWrap) {
                 Array.from(heroDotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === heroIdx));
             }
@@ -670,25 +706,50 @@
         const photoCards = Array.from(document.querySelectorAll('.sistema-inline-photo, .identidad-photo-card'));
         const lightbox = document.getElementById('identidadLightbox');
         const lbImg = document.getElementById('lightboxImg');
+        const lbVideo = document.getElementById('lightboxVideo');
         const lbCap = document.getElementById('lightboxCaption');
         const lbClose = document.getElementById('lightboxClose');
         const lbPrev = document.getElementById('lightboxPrev');
         const lbNext = document.getElementById('lightboxNext');
         let lbIdx = 0;
 
+        function detenerVideoLightbox() {
+            if (!lbVideo) return;
+            lbVideo.pause();
+            lbVideo.removeAttribute('src');
+            lbVideo.load();
+            lbVideo.style.display = 'none';
+        }
+
         function abrirLightbox(idx) {
             if (!photoCards.length || !lightbox) return;
             lbIdx = (idx + photoCards.length) % photoCards.length;
             const card = photoCards[lbIdx];
-            lbImg.src = card.getAttribute('data-src');
-            lbImg.alt = card.getAttribute('data-title');
-            lbCap.textContent = card.getAttribute('data-title');
+            const src = card.getAttribute('data-src');
+            const title = card.getAttribute('data-title');
+            const isVideo = card.getAttribute('data-type') === 'video';
+
+            if (isVideo && lbVideo) {
+                lbImg.style.display = 'none';
+                lbVideo.src = src;
+                lbVideo.style.display = 'block';
+                const p = lbVideo.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } else {
+                detenerVideoLightbox();
+                lbImg.src = src;
+                lbImg.alt = title;
+                lbImg.style.display = 'block';
+            }
+
+            lbCap.textContent = title;
             lightbox.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
 
         function cerrarLightbox() {
             if (!lightbox) return;
+            detenerVideoLightbox();
             lightbox.classList.remove('open');
             document.body.style.overflow = '';
         }

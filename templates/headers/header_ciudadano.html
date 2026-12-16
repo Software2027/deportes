@@ -1,12 +1,13 @@
 {% load static %}
 <header class="site-header">
     <div class="container header-container">
-        <!-- Logo / Marca: Recorriendo Malagueño (Agrandado con Subrayado Institucional) -->
-        <a href="{% url 'index' %}" class="brand" aria-label="Recorriendo Malagueño">
-            <img src="{% static 'IMG/logo_iso_municipalidad.png' %}" alt="Malagueño" class="brand-logo-img">
-            <div class="brand-text">
-                <span class="brand-title">Recorriendo Malagueño</span>
-            </div>
+        <!-- Logo / Marca: Escudo Municipal + Logo Recorriendo Malagueño -->
+        <a href="{% url 'index' %}" class="brand" aria-label="Recorriendo Malagueño - Municipalidad de Malagueño">
+            <img src="{% static 'IMG/logo_iso_municipalidad.png' %}" alt="Municipalidad de Malagueño" class="brand-logo-img">
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="brand-program-wrap">
+                <img src="{% static 'IMG/identidad/institucional/logo_verde.png' %}" alt="Recorriendo Malagueño" class="brand-program-logo">
+            </span>
         </a>
 
         <!-- Navegación a la Derecha: Todos los links e Ingresar con la misma separación -->
