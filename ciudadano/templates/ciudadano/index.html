@@ -25,11 +25,11 @@
     <!-- Carrusel de Fondo Hero -->
     <div class="hero-carousel-bg" id="heroCarouselBg" aria-hidden="true">
         <img src="{% static 'IMG/identidad/horno_arriba.jpg' %}" alt="Hornos Históricos de Malagueño" class="hero-slide active">
-        <video class="hero-slide hero-video-slide" muted playsinline loop preload="metadata" poster="{% static 'IMG/identidad/horno_arriba.jpg' %}">
+        <video class="hero-slide hero-video-slide" muted playsinline loop preload="auto" poster="{% static 'IMG/identidad/horno_arriba.jpg' %}">
             <source src="{% static 'IMG/identidad/videos/horno.mp4' %}" type="video/mp4">
         </video>
         <img src="{% static 'IMG/identidad/horno.jpg' %}" alt="Horno Histórico de Malagueño" class="hero-slide" loading="lazy">
-        <video class="hero-slide hero-video-slide" muted playsinline loop preload="metadata" poster="{% static 'IMG/identidad/iglesia_2.jpg' %}">
+        <video class="hero-slide hero-video-slide" muted playsinline loop preload="auto" poster="{% static 'IMG/identidad/iglesia_2.jpg' %}">
             <source src="{% static 'IMG/identidad/videos/iglesia.mp4' %}" type="video/mp4">
         </video>
         <img src="{% static 'IMG/identidad/iglesia_2.jpg' %}" alt="Iglesia de Malagueño" class="hero-slide" loading="lazy">
@@ -640,13 +640,24 @@
 <script src="{% static 'js/ciudadano/mapa_publico.js' %}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // 1. Carrusel del Hero
-        const heroSlides = Array.from(document.querySelectorAll('#heroCarouselBg .hero-slide'));
+        // 1. Carrusel del Hero (optimizado para videos en cPanel y ahorro de datos en móvil)
+        const esMovilOAhorroDatos = window.innerWidth <= 768 || (navigator.connection && navigator.connection.saveData);
+        const todosHeroSlides = Array.from(document.querySelectorAll('#heroCarouselBg .hero-slide'));
+        const heroSlides = esMovilOAhorroDatos
+            ? todosHeroSlides.filter(el => el.tagName !== 'VIDEO')
+            : todosHeroSlides;
         const heroDotsWrap = document.getElementById('heroCarouselDots');
         const heroPrev = document.getElementById('heroPrevBtn');
         const heroNext = document.getElementById('heroNextBtn');
         let heroIdx = 0;
         let heroTimer = null;
+
+        function programarSiguienteHero(duracionMs) {
+            if (heroTimer) clearTimeout(heroTimer);
+            heroTimer = setTimeout(() => {
+                mostrarSlideHero(heroIdx + 1);
+            }, duracionMs);
+        }
 
         function mostrarSlideHero(nuevoIdx) {
             if (!heroSlides.length) return;
@@ -658,18 +669,30 @@
             heroIdx = (nuevoIdx + heroSlides.length) % heroSlides.length;
             const entrante = heroSlides[heroIdx];
             entrante.classList.add('active');
-            if (entrante.tagName === 'VIDEO') {
-                const p = entrante.play();
-                if (p && typeof p.catch === 'function') p.catch(() => {});
-            }
+
             if (heroDotsWrap) {
                 Array.from(heroDotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === heroIdx));
+            }
+
+            if (entrante.tagName === 'VIDEO') {
+                const iniciarVideo = () => {
+                    const p = entrante.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                };
+                if (entrante.readyState >= 2) {
+                    iniciarVideo();
+                } else {
+                    entrante.addEventListener('canplay', iniciarVideo, { once: true });
+                }
+                programarSiguienteHero(12000);
+            } else {
+                programarSiguienteHero(5500);
             }
         }
 
         function reiniciarAutoHero() {
-            if (heroTimer) clearInterval(heroTimer);
-            heroTimer = setInterval(() => mostrarSlideHero(heroIdx + 1), 5500);
+            const actual = heroSlides[heroIdx];
+            programarSiguienteHero(actual && actual.tagName === 'VIDEO' ? 12000 : 5500);
         }
 
         if (heroSlides.length > 1) {
