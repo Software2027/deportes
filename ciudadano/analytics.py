@@ -94,21 +94,29 @@ def registrar_vista_pagina(request, response):
     """
     try:
         if request.method != 'GET' or getattr(response, 'status_code', None) != 200:
+            if not request.path.startswith(('/static/', '/media/', '/favicon.ico', '/panel/', '/admin/', '/api/')):
+                logger.warning("[ANALITICA] Omitida por metodo/status: %s %s status=%s", request.method, request.path, getattr(response, 'status_code', None))
             return
         content_type = (response.get('Content-Type') or '').lower()
         if 'text/html' not in content_type:
+            if not request.path.startswith(('/static/', '/media/', '/favicon.ico', '/panel/', '/admin/', '/api/')):
+                logger.warning("[ANALITICA] Omitida por Content-Type: %s ct=%s", request.path, content_type)
             return
 
         seccion = mapear_ruta_a_seccion(request.path)
         if not seccion or seccion not in SECCIONES_VALIDAS:
+            if not request.path.startswith(('/static/', '/media/', '/favicon.ico', '/panel/', '/admin/', '/api/')):
+                logger.warning("[ANALITICA] Ruta sin seccion mapeada: path=%s", request.path)
             return
 
         if es_bot_o_peticion_excluida(request):
+            logger.warning("[ANALITICA] Peticion excluida (bot/ajax): path=%s ua=%s", request.path, request.META.get('HTTP_USER_AGENT', '')[:60])
             return
 
         hoy = timezone.localdate()
         visitor_hash = obtener_hash_visitante(request)
         es_autenticado = bool(getattr(request, 'user', None) and request.user.is_authenticated)
+        logger.warning("[ANALITICA] Capturando vista: seccion=%s fecha=%s hash=%s", seccion, hoy, visitor_hash[:8])
 
         # 1. Garantizar fila del día para la sección e incrementar vistas totales
         resumen, _ = ResumenVisitaSeccion.objects.get_or_create(fecha=hoy, seccion=seccion)
@@ -148,8 +156,16 @@ def registrar_vista_pagina(request, response):
             ResumenVisitaSeccion.objects.filter(pk=resumen.pk).update(
                 vistas_totales=F('vistas_totales') + 1,
             )
+        resumen.refresh_from_db()
+        logger.warning(
+            "[ANALITICA] Vista guardada OK: seccion=%s nuevo_unico=%s total_bd=%s unicos_bd=%s",
+            seccion,
+            bool(incremento_unicos),
+            resumen.vistas_totales,
+            resumen.visitantes_unicos,
+        )
     except Exception as exc:
-        logger.debug("Error no crítico registrando analítica de vista: %s", exc)
+        logger.warning("[ANALITICA ERROR] No se pudo guardar la vista: %s", exc, exc_info=True)
 
 
 def registrar_evento_analitica(tipo_evento, referencia_id=0):
@@ -165,11 +181,16 @@ def registrar_evento_analitica(tipo_evento, referencia_id=0):
     except (TypeError, ValueError):
         ref_id = 0
 
-    hoy = timezone.localdate()
-    evento, _ = EventoAnaliticaDiario.objects.get_or_create(
-        fecha=hoy,
-        tipo_evento=tipo_evento,
-        referencia_id=ref_id,
-    )
-    EventoAnaliticaDiario.objects.filter(pk=evento.pk).update(cantidad=F('cantidad') + 1)
-    return True
+    try:
+        hoy = timezone.localdate()
+        evento, _ = EventoAnaliticaDiario.objects.get_or_create(
+            fecha=hoy,
+            tipo_evento=tipo_evento,
+            referencia_id=ref_id,
+        )
+        EventoAnaliticaDiario.objects.filter(pk=evento.pk).update(cantidad=F('cantidad') + 1)
+        logger.warning("[ANALITICA] Evento guardado OK: tipo=%s ref=%s fecha=%s", tipo_evento, ref_id, hoy)
+        return True
+    except Exception as exc:
+        logger.warning("[ANALITICA ERROR] No se pudo guardar el evento %s: %s", tipo_evento, exc, exc_info=True)
+        return False

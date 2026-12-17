@@ -331,6 +331,14 @@ def _calcular_analitica_portal(periodo='7d'):
 
     svg_analitica = _construir_svg_doble_curva(dias_analitica, 'vistas', 'unicos')
     pico = max(dias_analitica, key=lambda x: x['vistas']) if dias_analitica else None
+    import logging
+    logging.getLogger(__name__).warning(
+        "[ANALITICA DASHBOARD] periodo=%s vistas_totales=%s visitantes_unicos=%s secciones=%s",
+        periodo,
+        total_vistas_secciones,
+        visitantes_unicos_total,
+        len(vistas_por_seccion),
+    )
 
     return {
         'periodo': periodo,

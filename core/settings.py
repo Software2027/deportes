@@ -26,6 +26,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-ciclismo-muni-clave-secreta-2026-xyz'
 DEBUG = True
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = [
+    'https://recorriendo.malagueno.gob.ar',
+    'https://www.recorriendo.malagueno.gob.ar',
+    'http://recorriendo.malagueno.gob.ar',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Definición de Aplicaciones

@@ -68,7 +68,20 @@ class RoleIsolationMiddleware:
                         pass
                     return redirect('panel_dashboard')
 
-        return self.get_response(request)
+        response = self.get_response(request)
+        if not getattr(request, '_analitica_registrada', False):
+            request._analitica_registrada = True
+            if not request.path.startswith(('/static/', '/media/', '/favicon.ico', '/admin/')):
+                logger.warning(
+                    "[ANALITICA MW] %s %s -> status=%s ct=%s",
+                    request.method,
+                    request.path,
+                    getattr(response, 'status_code', None),
+                    response.get('Content-Type', ''),
+                )
+            from ciudadano.analytics import registrar_vista_pagina
+            registrar_vista_pagina(request, response)
+        return response
 
 
 class CustomErrorPagesMiddleware:
@@ -143,6 +156,16 @@ class AnalyticsMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        from ciudadano.analytics import registrar_vista_pagina
-        registrar_vista_pagina(request, response)
+        if not getattr(request, '_analitica_registrada', False):
+            request._analitica_registrada = True
+            if not request.path.startswith(('/static/', '/media/', '/favicon.ico', '/admin/')):
+                logger.warning(
+                    "[ANALITICA MW] %s %s -> status=%s ct=%s",
+                    request.method,
+                    request.path,
+                    getattr(response, 'status_code', None),
+                    response.get('Content-Type', ''),
+                )
+            from ciudadano.analytics import registrar_vista_pagina
+            registrar_vista_pagina(request, response)
         return response
